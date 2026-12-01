@@ -4,12 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - Traffic rate with separate router counters, tougher watch on cut answers
+
 - **The traffic rate no longer mixes two sets of counters:** with `router_igd` on, a router that missed one answer made the counters of this machine be subtracted from those of the router, which put a false spike in the traffic chart; a change of source now starts again from a new base. When no counter can be read the last rate is no longer repeated.
 - **The shared tools read the output of processes as UTF-8:** `tools/status_lights.py`, `tools/sync_manifests.py` and `tools/universal_readme_check.py` are the current copies; on Windows a character outside the code page no longer breaks a check.
 - **An answer cut in the middle, or that is not HTTP, no longer ends the watch:** a server answer is treated like an unreachable server and sent again, and a device, a router or the public address service that answers garbage counts as no answer.
 - **The shared project tool is the current one:** the copy follows the shared repository, which now knows the new solar panel node.
-
 - **The copy of the shared validator is current:** `tools/armor_ci_validate.py` now also checks with `node --check` that the scripts served to a browser parse, in a repository that has them under `panel/` or `public/`.
+
 ## [0.1.9] - An optional TLS requirement, no redirects on delivery, simulator evidence and generated file trees
 
 - **The structure generator can write a figure read from the code:** `tools/make_structure.py` resolves `{{fact:NAME|LAST}}` in the descriptions of `docs/structure.json` where the documentation tools are next to the repository, and writes LAST (the figure it had when last written) everywhere else, so a repository still builds on its own.
