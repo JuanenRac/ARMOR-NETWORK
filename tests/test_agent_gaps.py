@@ -123,6 +123,31 @@ class Readings(unittest.TestCase):
         agent._traffic(clock.now)
         self.assertEqual(agent._counters, before)
 
+    def test_a_rate_is_not_repeated_when_the_counters_cannot_be_read(self):
+        agent, io, clock = started()
+        readings = iter([(1_000, 500), (2_000, 900), None])
+        io.traffic = lambda: next(readings)
+        agent._counters, agent._counted_by = None, ""
+        for _ in range(3):
+            clock.now += 10_000
+            agent._traffic(clock.now)
+        self.assertIsNone(agent._bps)
+
+    def test_the_counters_of_the_router_are_never_subtracted_from_those_of_the_system(self):
+        agent, io, clock = started()
+        agent.config.router_igd = True
+        agent._counters, agent._counted_by = None, ""
+        router = iter([(9_000_000_000, 9_000_000_000), (9_000_010_000, 9_000_005_000), None, (9_000_030_000, 9_000_015_000), (9_000_040_000, 9_000_020_000)])
+        io.igd_totals = lambda gateway: next(router)
+        io.traffic = lambda: (10_000_000_000, 10_000_000_000)
+        info = {"gateway": "192.168.1.1"}
+        rates = []
+        for _ in range(5):
+            clock.now += 10_000
+            agent._traffic(clock.now, info)
+            rates.append(agent._bps)
+        self.assertEqual(rates, [None, (8_000, 4_000), None, None, (8_000, 4_000)])
+
 
 if __name__ == "__main__":
     unittest.main()

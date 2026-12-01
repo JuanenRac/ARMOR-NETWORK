@@ -84,6 +84,8 @@ class Config:
 
 
 class Agent:
+    _counted_by = ""   # whose counters the base is made of: the router's and this machine's cannot be subtracted from each other
+
     def __init__(self, io: NetworkIO, config: Config | None = None) -> None:
         self.io = io
         self.config = config or Config()
@@ -295,10 +297,15 @@ class Agent:
         gateway = info.get("gateway") if info else None
         if gateway and self.config.router_igd:
             counters = self.io.igd_totals(gateway)
+        source = "router"
         if counters is None:
+            source = "system"
             counters = self.io.traffic()
         if counters is None:
+            self._bps = None   # nothing to read: the last rate is not repeated as if it were still measured
             return
+        if source != self._counted_by:
+            self._counted_by, self._counters, self._bps = source, None, None
         if self._counters is not None:
             seconds = (now - self._counters[0]) / 1000
             if seconds >= 1 and counters[0] >= self._counters[1] and counters[1] >= self._counters[2]:
