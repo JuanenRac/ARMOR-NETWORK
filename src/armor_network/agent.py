@@ -84,6 +84,8 @@ class Config:
 
 
 class Agent:
+    _counted_by = ""   # whose counters the base is made of: the router's and this machine's cannot be subtracted from each other
+
     def __init__(self, io: NetworkIO, config: Config | None = None) -> None:
         self.io = io
         self.config = config or Config()
@@ -106,7 +108,6 @@ class Agent:
         self._scan_info: dict | None = None
         self._counters: tuple[int, int, int] | None = None
         self._bps: tuple[int, int] | None = None
-        self._counted_by = ""   # whose counters the base is made of: the router's and this machine's cannot be subtracted from each other
 
     # ---- one turn --------------------------------------------------------------------------------------------------------------------------
     def step(self) -> dict | None:
