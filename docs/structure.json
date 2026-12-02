@@ -173,14 +173,14 @@
     {
      "name": "tests/",
      "desc": {
-      "en": "{{fact:tests:ARMOR-NETWORK|352}} tests in {{fact:test_modules:ARMOR-NETWORK|21}} modules",
-      "es": "{{fact:tests:ARMOR-NETWORK|352}} pruebas en {{fact:test_modules:ARMOR-NETWORK|21}} módulos",
-      "de": "{{fact:tests:ARMOR-NETWORK|352}} Tests in {{fact:test_modules:ARMOR-NETWORK|21}} Modulen",
-      "fr": "{{fact:tests:ARMOR-NETWORK|352}} tests en {{fact:test_modules:ARMOR-NETWORK|21}} modules",
-      "it": "{{fact:tests:ARMOR-NETWORK|352}} test in {{fact:test_modules:ARMOR-NETWORK|21}} moduli",
-      "ja": "{{fact:test_modules:ARMOR-NETWORK|21}} モジュール {{fact:tests:ARMOR-NETWORK|352}} 件",
-      "zh": "{{fact:test_modules:ARMOR-NETWORK|21}} 个模块 {{fact:tests:ARMOR-NETWORK|352}} 项测试",
-      "pt": "{{fact:tests:ARMOR-NETWORK|352}} testes em {{fact:test_modules:ARMOR-NETWORK|21}} módulos"
+      "en": "{{fact:tests:ARMOR-NETWORK|376}} tests in {{fact:test_modules:ARMOR-NETWORK|23}} modules",
+      "es": "{{fact:tests:ARMOR-NETWORK|376}} pruebas en {{fact:test_modules:ARMOR-NETWORK|23}} módulos",
+      "de": "{{fact:tests:ARMOR-NETWORK|376}} Tests in {{fact:test_modules:ARMOR-NETWORK|23}} Modulen",
+      "fr": "{{fact:tests:ARMOR-NETWORK|376}} tests en {{fact:test_modules:ARMOR-NETWORK|23}} modules",
+      "it": "{{fact:tests:ARMOR-NETWORK|376}} test in {{fact:test_modules:ARMOR-NETWORK|23}} moduli",
+      "ja": "{{fact:test_modules:ARMOR-NETWORK|23}} モジュール {{fact:tests:ARMOR-NETWORK|376}} 件",
+      "zh": "{{fact:test_modules:ARMOR-NETWORK|23}} 个模块 {{fact:tests:ARMOR-NETWORK|376}} 项测试",
+      "pt": "{{fact:tests:ARMOR-NETWORK|376}} testes em {{fact:test_modules:ARMOR-NETWORK|23}} módulos"
      }
     },
     {

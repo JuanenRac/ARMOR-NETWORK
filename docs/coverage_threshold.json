@@ -1,5 +1,5 @@
 {
   "about": "The floor of the test coverage of src/armor_network, measured by the workflow coverage-floor.yml: a figure a little under what the tests reach. Raise it only with a measured figure.",
-  "lines": 95.9,
-  "branches": 92.9
+  "lines": 97.4,
+  "branches": 94.9
 }
