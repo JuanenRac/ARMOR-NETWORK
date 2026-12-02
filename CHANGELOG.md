@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Tests for the corners of the command line:** a router login that cannot be had says why and the watch goes on without names, a password is asked at the keyboard only when someone is there, an address to allow that is not an address is refused, a broker that does not take the message is said without stopping the watch, and a missing contract refuses `--validate`. No behaviour changes.
+
 ## [0.2.0] - Traffic rate with separate router counters, tougher watch on cut answers
 
 - **The traffic rate no longer mixes two sets of counters:** with `router_igd` on, a router that missed one answer made the counters of this machine be subtracted from those of the router, which put a false spike in the traffic chart; a change of source now starts again from a new base. When no counter can be read the last rate is no longer repeated.
