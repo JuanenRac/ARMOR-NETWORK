@@ -43,7 +43,7 @@
 | Tests | 376 (`python -m unittest discover -s tests`) |
 | Vertrag | Nachricht `armor/network/<Knoten>/state`, 118 Konformitätsvektoren (Nachrichten und Aufträge) |
 | Läuft auf | Ein Rechner des überwachten Netzes (Linux, Windows oder macOS); der CM5-Prüfstand als Dienst |
-| Auf echter Hardware | Läuft als Dienst am CM5-Testaufbau und beobachtet sein echtes Netz (einen Router, die Telefone und Knoten des Hauses) |
+| Auf echter Hardware | Läuft als Dienst am CM5-Testaufbau und beobachtet sein echtes Netz (einen Router, die Telefone und Knoten des Hauses) — es liegt kein Messprotokoll vor, daher zählt das Manifest es weiterhin als nur mit dem Simulator erprobt |
 | Lizenz | GPL-3.0-or-later |
 
 **Springe zu:** [Überblick](#-überblick) · [Architektur](#-architektur) · [Sicherheit](#-sicherheit-und-schutz) · [Schnittstellen](#-schnittstellen) · [Konfiguration](#-konfiguration) · [Schnellstart](#-schnellstart) · [Tests](#-tests) · [Probleme](#-fehlerbehebung) · [Struktur](#-struktur-des-repositorys) · [Verwandte](#-verwandte-projekte)

@@ -43,7 +43,7 @@
 | Pruebas | 376 (`python -m unittest discover -s tests`) |
 | Contrato | Mensaje `armor/network/<nodo>/state`, 118 vectores de conformidad (mensajes y órdenes) |
 | Funciona en | Una máquina de la red a vigilar (Linux, Windows o macOS); el banco de la CM5 como servicio |
-| En hardware real | Corre como servicio en el banco de pruebas de la CM5, vigilando su red real (un router, los móviles y los nodos de la casa) |
+| En hardware real | Corre como servicio en el banco de pruebas de la CM5, vigilando su red real (un router, los móviles y los nodos de la casa) — no hay un registro de medida guardado, así que el manifiesto lo sigue contando como probado solo con el simulador |
 | Licencia | GPL-3.0-or-later |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Problemas](#-resolución-de-problemas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)

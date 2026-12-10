@@ -43,7 +43,7 @@
 | Tests | 376 (`python -m unittest discover -s tests`) |
 | Contract | Message `armor/network/<node>/state`, 118 conformance vectors (messages and orders) |
 | Runs on | A machine of the network to be watched (Linux, Windows or macOS); the CM5 test bench as a service |
-| On real hardware | Runs as a service on the CM5 test bench, watching its real network (a router, the phones and nodes of the house) |
+| On real hardware | Runs as a service on the CM5 test bench, watching its real network (a router, the phones and nodes of the house) — no measurement record is kept, so the manifest still counts it as tried against the simulator only |
 | License | GPL-3.0-or-later |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Troubleshooting](#-troubleshooting) · [Structure](#-repository-structure) · [Related](#-related-projects)

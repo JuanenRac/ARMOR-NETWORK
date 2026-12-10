@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README says that no measurement record of the run on the test bench is kept, as its manifest does.
+- The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
 - **Tests for the system layer when the network or the router misbehaves:** every failing check of the internet is a result and not an exception, a gateway is alive when it answers a ping or refuses a port, a router that does not answer or has no login gives no totals or names, and the DHCP question is never asked from an address that is not private.
 - **Tests for the corners of the command line:** a router login that cannot be had says why and the watch goes on without names, a password is asked at the keyboard only when someone is there, an address to allow that is not an address is refused, a broker that does not take the message is said without stopping the watch, and a missing contract refuses `--validate`. No behaviour changes.
 
