@@ -171,6 +171,8 @@ class Inventory:
             else:
                 if mac and device.id.startswith("ip-"):
                     device = self._adopt_mac(device, mac)
+                elif mac and (stray := self.devices.get(f"ip-{dashed(obs.ip)}")) is not None:   # the same machine was also listed by its address alone
+                    device = self._adopt_mac(stray, mac)
                 if device.ip != obs.ip:
                     events.append(self.log.add("ip_changed", now_ms, device_id=device.id, detail=f"{device.ip} to {obs.ip}"))
                     by_ip.pop(device.ip, None)
