@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A device seen first by its address alone is no longer listed twice:** when its hardware address turned out to be one the node already knew from another address, the entry made from the address stayed beside it and was later reported as gone offline. The two are now one, keeping the earlier first sight. Regression test added, with tests of a disk that cannot be read or written.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 ## [0.2.1] - More tests of the system layer and the command line
