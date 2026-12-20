@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Tests of the public address and of the manual orders: what is kept of a public service's answer, which orders and addresses are refused, and the whole agent
 doing each order against the scripted network, with every message checked by ARMOR-COMMON's contract. Nothing here touches a network."""
 import json

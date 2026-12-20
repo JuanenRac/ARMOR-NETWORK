@@ -1,6 +1,6 @@
 """The names of the devices of the house, asked of the router WITH a login: TR-064 (Fritz!Box and the like) or the OpenWrt interface (ubus). OPT-IN, off by default.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 What it reads: the table of the devices the router knows (address, hardware address and name). What it never does: change anything on the router, read its own settings or send a
 command; only the questions listed in ALLOWED_TR064 and ALLOWED_UBUS are ever built, and only to a private address.

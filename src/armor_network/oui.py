@@ -1,6 +1,6 @@
 """Who made a network card: the manufacturer of a MAC address, and whether the address is a real one.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The table (`data/oui.tsv.gz`) is the IEEE's public register of 24-bit blocks, refreshed by `tools/fetch_oui.py`. The manufacturer is a GUESS about the device: a router
 made by one company may be sold under another name, and a phone with a randomised address has no manufacturer at all.

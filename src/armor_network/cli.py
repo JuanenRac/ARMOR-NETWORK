@@ -1,6 +1,6 @@
 """The command line of ARMOR-NETWORK.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     armor-network scan                      # look at the network once and print what is there
     armor-network internet                  # one round of the internet check

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh the table of manufacturers from the IEEE's public register of MAC blocks.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python tools/fetch_oui.py                 # download the register and write src/armor_network/data/oui.tsv.gz
     python tools/fetch_oui.py --from oui.csv  # or read a copy of it you already have

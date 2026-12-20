@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The name and e-mail of the author are now in the file headers and at the start of the README.
+
 - The generated README files (eight languages) are regenerated from the current sources, so the figures they state (tests, routes) match the code.
 
 - **A device seen first by its address alone is no longer listed twice:** when its hardware address turned out to be one the node already knew from another address, the entry made from the address stayed beside it and was later reported as gone offline. The two are now one, keeping the earlier first sight. Regression test added, with tests of a disk that cannot be read or written.

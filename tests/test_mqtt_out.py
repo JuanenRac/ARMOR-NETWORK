@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The MQTT way out: the packets are the ones MQTT 3.1.1 defines, a broker that refuses the login is an error and not a crash, and the command line sends the message there."""
 import json
 import os

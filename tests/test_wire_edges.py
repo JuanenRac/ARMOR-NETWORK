@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Edge cases of the readers that take bytes and text from the network: the DNS message reader, the sealed login, the MQTT sender, the delivery to the server, the vendor table and the guess of a device's kind."""
 import base64
 import hashlib

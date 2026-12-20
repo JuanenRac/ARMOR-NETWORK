@@ -1,6 +1,6 @@
 """The real network: what the agent asks of the machine and of the devices on the network it is plugged into.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Everything the program sends is listed here, and none of it is an attack: an ICMP echo and a TCP connection to a handful of ports of the devices of the private network it
 watches, a UDP datagram to the discard port to make the system resolve their addresses, the multicast questions of mDNS and SSDP, a NetBIOS name request, and, for the internet

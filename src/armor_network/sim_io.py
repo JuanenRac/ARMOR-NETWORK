@@ -1,6 +1,6 @@
 """A network that is not there: a house's LAN with a script of things happening to it, for the tests, for the demonstration and for developing the consoles.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 It implements the same `NetworkIO` as the real machine, so the whole agent runs against it. The devices have the makers' real blocks (looked up in the register, not written by
 hand), and the script is the sort of thing that happens: an unknown device joins with a Telnet port open, a camera opens a port, a smart plug goes away and comes back, the

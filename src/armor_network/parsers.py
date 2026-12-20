@@ -1,6 +1,6 @@
 """Readers of the text the operating system's network tools print, and of the small messages of NetBIOS and SSDP: pure functions, tested with real samples.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The tools speak the language of the system (`ipconfig` in Spanish says "Máscara de subred"), so nothing here looks for a word: it looks for what the value looks like (an
 address, a mask, a MAC) and where it is (the line after another, inside the block of an adapter).

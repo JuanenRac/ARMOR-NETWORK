@@ -1,6 +1,6 @@
 """The agent: what to look at, how often, and the message that comes of it.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 `Agent.step()` is called every second or so; it does whatever is due at that moment (the internet check every few seconds, a sweep of the network every minute, the ports of
 each device every quarter of an hour, the announcements of the devices every few minutes) and returns the message to publish when there is something new or the time to

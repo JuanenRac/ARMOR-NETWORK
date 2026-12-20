@@ -1,6 +1,6 @@
 """What the network says that deserves a look: the risky ports that are open and the DHCP servers that should not be there, each with a recommendation.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A finding is a statement about the network, never an action: the node does not close a port or block a server. Each one has a stable `id` (the same finding is the same id on every round, so
 a consumer shows it once), a `severity` (`warning` or `info`), the device it is about when there is one, and a short `recommendation` key that the server and Studio write in the language of

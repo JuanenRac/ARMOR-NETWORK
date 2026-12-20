@@ -1,6 +1,6 @@
 """The login to the router (TR-064 and OpenWrt), opt-in: what it asks, what it refuses, how the password is kept, and that it names the devices only when it was turned on.
 Everything is tested against stand-ins (functions and a local web server); no real router has been asked. Nothing here touches the network.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import contextlib
 import hashlib
 import io

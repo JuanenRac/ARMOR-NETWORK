@@ -1,6 +1,6 @@
 """The traffic counters of the router, asked of it as a UPnP Internet Gateway Device: no login, nothing written.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Many routers answer, to anyone on the network, how many bytes they have carried (`GetTotalBytesReceived`, `GetTotalBytesSent` of the service `WANCommonInterfaceConfig`). It needs no
 credential and changes nothing; it is OPT-IN (`router_igd` in the settings, off by default). The router is the one the node already knows is the gateway, the address of its description

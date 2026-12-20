@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The real system layer of the network watcher, with the system replaced by stand-ins: nothing here sends a packet or runs a network tool.
 What matters most is checked: that nothing outside the private ranges is ever probed, and that what the system prints is read correctly."""
 import socket

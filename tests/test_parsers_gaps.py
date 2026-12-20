@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The odd inputs of the text parsers: a route line that is not the default one, a node-status answer that stops early or has only group names, an address that is not one, and a service
 type that is not a URN. Only text in, text out."""
 import struct

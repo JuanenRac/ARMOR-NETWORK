@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The file with the settings of the checks that are off by default: every key optional and off, strict about what it accepts, and the flags win over it."""
 import contextlib
 import io

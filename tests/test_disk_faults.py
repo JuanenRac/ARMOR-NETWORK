@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """A disk that fails and a device that shows its hardware address late: the node goes on, says nothing it does not know and writes over nothing it could not read."""
 import json
 import sys

@@ -1,6 +1,6 @@
 """The findings in the agent and in the real network layer: a risky port and a second DHCP server told once as events, the router counters read only when asked for, and the DHCP
 question read through a stand-in socket (never answered with a request). Nothing here touches a network.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import socket
 import struct
 import sys

@@ -1,6 +1,6 @@
 """What devices announce about themselves (mDNS and SSDP), read through a stand-in UDP socket: which answers are kept, which are ignored and what is never believed.
 Nothing here sends a packet; the clock and the socket are replaced.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import socket
 import sys
 import unittest

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Tests of ARMOR-NETWORK: the parsers with real samples, the guard on what may be probed, the inventory and its events, the internet state machine, and the whole agent against a
 scripted network, with every message checked by ARMOR-COMMON's contract. Nothing here touches a network."""
 import contextlib

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The findings of the network (risky ports, a second DHCP server) and the read-only questions to the router: packets and answers built and read without a socket."""
 import struct
 import sys

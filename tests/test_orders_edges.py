@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The edges of the manual orders: the public-address service, the wake-up packet, the look at a device's front page (against a stand-in on the loopback), the redirects a device may not
 make, and the file where the certificates seen are kept. Nothing here reaches another machine."""
 import json
