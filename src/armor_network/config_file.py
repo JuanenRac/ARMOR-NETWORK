@@ -1,7 +1,7 @@
 """The settings of the checks that are off by default, kept in a file (`config.json` in the data directory, or the file given with `--config`).
 
 Every key is optional and the default of each is "off". The flags of the command line win over the file: a flag that is given is used, one that is not is read from the file.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     {
       "rogue_dhcp": false,        look for a second DHCP server (one DHCP question on the broadcast address every ten minutes; nothing is leased)

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The login the server seals for this node opens here, and only with this node's token (the vector is the one of ARMOR-SERVER's tests/credential_seal.test.ts)."""
 import json
 import unittest

@@ -1,6 +1,6 @@
 """Is the internet there, and for how long was it not: the state machine behind the internet check.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Every round the agent asks the router whether it answers and asks a few places on the internet (a TCP connection, a DNS question, a web page that only answers 204). This
 module turns those rounds into a state and into events:

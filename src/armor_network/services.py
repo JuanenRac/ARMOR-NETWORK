@@ -1,6 +1,6 @@
 """What the open ports, the announced services and the maker of a device say about it: names for ports, cleaned banners, and the guesses (kind, operating system).
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Every result of this module is a GUESS and is called one in the message: a device with port 554 open is very probably a camera, and a device with 22 and 80 open is probably a
 server, and both may be something else. Nothing here connects to anything; the scanning is in `system_io.py`.

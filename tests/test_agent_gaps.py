@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The agent against the scripted network on the edges of its orders and its readings: an order that breaks, a ping nobody answers, a login that is withheld or not sent because the address
 changed hands, a machine with no name and a counter that went down. Nothing here touches a network."""
 import sys

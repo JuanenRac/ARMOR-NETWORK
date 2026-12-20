@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The corners of the command line that the main tests do not reach: a router login that cannot be had says why, a password asked at the keyboard only when someone is there,
 an address to allow that is not an address, a broker that does not take the message, and the contract that is not installed."""
 import contextlib

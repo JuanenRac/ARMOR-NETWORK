@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The command line of the network watcher: each command with a made-up house in place of the real network (the real one is never touched), what is printed, and what is refused."""
 import contextlib
 import io

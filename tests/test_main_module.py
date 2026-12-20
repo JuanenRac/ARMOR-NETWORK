@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """`python -m armor_network` hands the command line to the same function as the installed command and exits with what it returns."""
 import runpy
 import sys

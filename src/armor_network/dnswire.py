@@ -1,6 +1,6 @@
 """The little of the DNS wire format this program needs: to ask a resolver one question, and to read what a device answers when it announces itself (mDNS).
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Python's standard library only asks the system's resolver, and the internet check has to ask a chosen one (to tell a resolver that is down from an internet that is), so the
 message is built here. The reader is strict about lengths and about compression pointers (a pointer may only go backwards, and only so many times), because it reads what

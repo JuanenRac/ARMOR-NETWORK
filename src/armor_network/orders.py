@@ -1,6 +1,6 @@
 """The public side of the connection and the manual orders the server may hand the node.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Two things that are not about the house's own devices:
 

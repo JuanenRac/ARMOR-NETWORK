@@ -1,6 +1,6 @@
 """A secret sealed for this node by the server (ARMOR-SERVER, credential_seal.ts): base64 of nonce (16) + cipher text + HMAC-SHA256 tag (32).
 The key comes from this node's own token; the tag is checked before anything is opened, so a changed or foreign message gives None. Standard library only.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """What is on the network: the devices found, what is known about each, and the events that changes make.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The scans give observations (an address, maybe a MAC, a latency, maybe the open ports); `Inventory.observe` folds them into the devices it already knows and returns the events
 that came of it: a device that appeared (`new_device`), went quiet (`device_offline`) or came back (`device_online`), changed its address (`ip_changed`), an address whose MAC

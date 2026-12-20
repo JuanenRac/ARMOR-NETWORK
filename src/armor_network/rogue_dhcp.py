@@ -1,6 +1,6 @@
 """Finding a DHCP server that should not be there: the question to put on the network and the reading of the answers.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A second DHCP server on the network (a router somebody plugged in, or an attacker's) hands out wrong gateways and DNS servers. The check is one DHCPDISCOVER sent once to the broadcast
 address, with a random transaction number and the address of this node's own network card, and every DHCPOFFER that comes back in a few seconds is read: the offers do not give the

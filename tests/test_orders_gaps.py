@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The paths of the look at a device's web page that need a certificate or an odd answer: the connection that checks the certificate before the login, the login that is not sent,
 the one that is refused, and the file of certificates that cannot be made private. Stand-ins for the network; nothing leaves this machine."""
 import io

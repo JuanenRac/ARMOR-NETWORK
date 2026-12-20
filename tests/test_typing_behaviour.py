@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The behaviour the type annotations of the scan guard, the order parser and the vendor tables must keep: these were written down before the types were tightened."""
 import sys
 import unittest

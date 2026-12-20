@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The system layer of the network watcher when the network or the router does not behave: every check of the internet that fails is a result that says it failed (never an exception), a
 router that does not answer or has no login gives nothing, and the DHCP question is never asked from an address that is not private. The system is replaced by stand-ins: nothing here
 sends a packet."""

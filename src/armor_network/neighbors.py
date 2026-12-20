@@ -1,6 +1,6 @@
 """The neighbour table of the machine: which MAC answers for which IP on the local network.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 It is what the operating system already learned by talking to the neighbours (`arp -a` on Windows, `/proc/net/arp` or `ip neigh` on Linux), so reading it sends nothing.
 The parsers find an address and a MAC on a line whatever the language of the system: they do not look at the words.

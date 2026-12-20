@@ -3,7 +3,7 @@
 A node that publishes only here never receives the manual orders: those travel in the answer of the server's route and are never sent over MQTT. The client is the smallest one that
 does the job (MQTT 3.1.1, QoS 0, one connection per message, a user name and a password, with or without TLS) so that the project stays free of dependencies.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 
 from __future__ import annotations

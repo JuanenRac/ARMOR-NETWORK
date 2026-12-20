@@ -1,6 +1,6 @@
 """Addresses and the rule that keeps this program on the owner's own network.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ARMOR-NETWORK looks at the network it is plugged into and nothing else: it refuses to scan an address that is not in a private range (RFC 1918), and no more than a
 /22 (1024 addresses) at a time. That is a guard, not an option: the one place that decides what may be probed is `check_scan_range`.

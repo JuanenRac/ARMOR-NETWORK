@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The real system layer, the manual orders and the traffic counters, with the system replaced by stand-ins: the commands asked for on each system, what is done when a tool is missing,
 and that the counters read from the right place. Nothing here runs a network tool or sends a packet."""
 import sys
