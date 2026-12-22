@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Tests for the last uncovered edges of the watch:** a neighbour line with an address and no hardware address, a DHCP offer that stops without an end marker or names its server with the wrong length, a router and an internet that come back together after a local outage, a saved history that cannot be read, a router that refuses one entry of its list, leases that are not a list, an order of an unknown kind, a page that needs no login or whose refusal is cut short, and the made-up network's own web pages. No behaviour changes.
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
