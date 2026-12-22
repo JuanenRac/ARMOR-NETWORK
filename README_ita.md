@@ -28,7 +28,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Linguaggio">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
   <img src="https://img.shields.io/badge/Tests-381%20passing-2ea44f.svg" alt="Test">
-  <img src="https://img.shields.io/badge/Version-0.2.1-0f6cbd.svg" alt="Versione">
+  <img src="https://img.shields.io/badge/Version-0.2.2-0f6cbd.svg" alt="Versione">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturità">
 </p>
 
@@ -42,7 +42,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versione | `0.2.1` |
+| Versione | `0.2.2` |
 | Maturità | Consolidato |
 | Ruolo | Nodo della rete locale: cosa c'è in rete, cosa è cambiato, internet, ordini da Studio |
 | Tecnologia | Python 3.11+, solo libreria standard |
