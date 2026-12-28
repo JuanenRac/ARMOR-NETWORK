@@ -49,7 +49,7 @@ GPL-3.0-or-later - see LICENSE
 | Pruebas | 399 (`python -m unittest discover -s tests`) |
 | Contrato | Mensaje `armor/network/<nodo>/state`, 118 vectores de conformidad (mensajes y órdenes) |
 | Funciona en | Una máquina de la red a vigilar (Linux, Windows o macOS); el banco de la CM5 como servicio |
-| En hardware real | Corre como servicio en el banco de pruebas de la CM5, vigilando su red real (un router, los móviles y los nodos de la casa) — no hay un registro de medida guardado, así que el manifiesto lo sigue contando como probado solo con el simulador |
+| En hardware real | Corre como servicio en el banco de pruebas CM5, vigilando su red real (un router, los móviles y nodos de la casa); evidencia de banco, sin registro de medidas |
 | Licencia | GPL-3.0-or-later |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Problemas](#-resolución-de-problemas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
@@ -65,9 +65,9 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Software | 🟢 | El escáner, el inventario que dice qué cambió, la comprobación de internet, la consulta de la dirección pública y las órdenes de Studio funcionan como servicio en el banco de pruebas CM5. |
 | Pruebas | 🟢 | Pasan 399 pruebas contra una red guionizada, y cada mensaje lo acepta el contrato de ARMOR-COMMON. |
 | Protocolos y datos | 🟡 | Qué es un dispositivo (su tipo, su sistema, su fabricante) es una suposición, y nada captura paquetes: el tráfico por dispositivo y la detección de intrusiones en sentido estricto no están hechos. |
-| Hardware | 🟠 | Vigila la red real del banco de pruebas CM5 (un router, los móviles y nodos de la casa) pero no ha vigilado una casa entera durante semanas. |
+| Hardware | 🟡 | Vigila la red real del banco de pruebas CM5 (un router, los móviles y nodos de la casa) pero no ha vigilado una casa entera durante semanas. |
 | Seguridad | 🟠 | Solo pregunta al router y nunca lo configura; los accesos sellados están probados en el host y no ha habido una revisión independiente. |
-| Integración | 🟠 | Sus mensajes llegan al servidor del banco de pruebas CM5 y a Studio; las órdenes de Studio se prueban contra una red guionizada. |
+| Integración | 🟡 | Sus mensajes llegan al servidor del banco de pruebas CM5 y a Studio; las órdenes de Studio se prueban contra una red guionizada. |
 | Documentación | 🟢 | Ocho idiomas y el historial de cambios están al día. |
 
 ## 🎯 Resumen
@@ -257,7 +257,7 @@ El README y los textos existen en inglés, español, francés, italiano, alemán
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nodo eléctrico: medidores, el mensaje de las lecturas de la red y las reglas de maniobra
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Nodo y panel de alarma: zonas, armado, retardos, sirena y PIN, con el servidor o sin él
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Panel táctil: el estado del sistema en una pantalla de pared, armar y reconocer, y el hogar del asistente de voz
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real; la actualización por red no se ha probado en ella)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Pantalla táctil solar: las baterías y los inversores tal como los conoce ARMOR-SERVER (funciona en su placa real)
 * **ARMOR-NETWORK** (este repositorio) - La red local: sus dispositivos, internet y lo que cambia
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinador central: telemetría, alarmas, dispositivos, lecturas solares y cámaras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Consola web: cámaras, radar, alarmas, energía solar y el diseñador 2D/3D del emplazamiento
