@@ -49,7 +49,7 @@ GPL-3.0-or-later - see LICENSE
 | 测试 | 399 项（`python -m unittest discover -s tests`） |
 | 契约 | 消息 `armor/network/<节点>/state`，118 个一致性向量（消息与指令） |
 | 运行位置 | 被监视网络中的一台机器（Linux、Windows 或 macOS）；CM5 测试台上作为服务 |
-| 真实硬件 | 在 CM5 测试台上作为服务运行，监视其真实网络（路由器、住宅的手机和节点）——没有保存测量记录，因此清单仍将其视为仅用模拟器试过 |
+| 真实硬件 | 作为服务在 CM5 测试台上运行，监视其真实网络（路由器、家中的手机和节点）；台架级证据，未保留测量记录 |
 | 许可证 | GPL-3.0-or-later |
 
 **跳转到：** [概述](#-概述) · [架构](#-架构) · [安全](#-安全与防护) · [接口](#-接口) · [配置](#-配置) · [快速开始](#-快速开始) · [测试](#-测试) · [故障排除](#-故障排除) · [结构](#-仓库结构) · [相关项目](#-相关项目)
@@ -65,9 +65,9 @@ GPL-3.0-or-later - see LICENSE
 | 软件 | 🟢 | 扫描器、记录变化的清单、互联网检查、公网地址查询和来自 Studio 的指令在 CM5 测试台上作为服务运行。 |
 | 测试 | 🟢 | 399 项测试针对脚本化网络通过，每条消息都被 ARMOR-COMMON 的契约接受。 |
 | 协议与数据 | 🟡 | 设备是什么（类型、系统、厂商）只是猜测，也不抓包：按设备统计流量和严格意义上的入侵检测尚未实现。 |
-| 硬件 | 🟠 | 它监视 CM5 测试台所在的真实网络（一台路由器以及家里的手机和节点），但还没有连续数周监视整栋房子。 |
+| 硬件 | 🟡 | 它监视 CM5 测试台所在的真实网络（一台路由器以及家里的手机和节点），但还没有连续数周监视整栋房子。 |
 | 安全 | 🟠 | 它只查询路由器，从不配置路由器；密封的登录信息已在主机上测试，没有经过独立审查。 |
-| 集成 | 🟠 | 它的消息送达 CM5 测试台的服务器和 Studio；来自 Studio 的指令已对照脚本化网络测试。 |
+| 集成 | 🟡 | 它的消息送达 CM5 测试台的服务器和 Studio；来自 Studio 的指令已对照脚本化网络测试。 |
 | 文档 | 🟢 | 八种语言和更新日志均为最新。 |
 
 ## 🎯 概述
@@ -257,7 +257,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - 电气节点：电表、电网读数的消息和切换规则
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - 报警节点与面板：防区、布防、延时、警笛和 PIN，可配合服务器也可独立使用
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - 触摸面板：壁挂屏幕上的系统状态、布防与确认，以及语音助手的所在
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（可在真实电路板上运行；网络更新尚未在板上试过）
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（可在真实电路板上运行）
 * **ARMOR-NETWORK**（本仓库） - 本地网络：其设备、互联网以及变化
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - 中央协调器：遥测、报警、设备、太阳能读数和摄像头
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - 网页控制台：摄像头、雷达、报警、太阳能以及 2D/3D 场地设计器

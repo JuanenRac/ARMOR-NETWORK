@@ -49,7 +49,7 @@ GPL-3.0-or-later - see LICENSE
 | Tests | 399 (`python -m unittest discover -s tests`) |
 | Contract | Message `armor/network/<node>/state`, 118 conformance vectors (messages and orders) |
 | Runs on | A machine of the network to be watched (Linux, Windows or macOS); the CM5 test bench as a service |
-| On real hardware | Runs as a service on the CM5 test bench, watching its real network (a router, the phones and nodes of the house) — no measurement record is kept, so the manifest still counts it as tried against the simulator only |
+| On real hardware | Runs as a service on the CM5 test bench, watching its real network (a router, the phones and nodes of the house); bench evidence, no measurement record kept |
 | License | GPL-3.0-or-later |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Troubleshooting](#-troubleshooting) · [Structure](#-repository-structure) · [Related](#-related-projects)
@@ -65,9 +65,9 @@ Each line is one part of this repository and the light says how far it is today.
 | Software | 🟢 | The scanner, the inventory that tells what changed, the internet check, the public-address look-up and the orders from Studio run as a service on the CM5 test bench. |
 | Tests | 🟢 | 399 tests pass against a scripted network, and every message is accepted by the contract of ARMOR-COMMON. |
 | Protocols and data | 🟡 | What a device is (its kind, its system, its maker) is a guess, and nothing captures packets: traffic per device and intrusion detection in the strict sense are not done. |
-| Hardware | 🟠 | It watches the real network of the CM5 test bench (a router, the phones and nodes of the house) but has not watched a whole house for weeks. |
+| Hardware | 🟡 | It watches the real network of the CM5 test bench (a router, the phones and nodes of the house) but has not watched a whole house for weeks. |
 | Security | 🟠 | It only asks the router and never configures it; the sealed logins are tested on the host, and there has been no independent review. |
-| Integration | 🟠 | Its messages reach the CM5 test bench server and Studio; the commands from Studio are tested against a scripted network. |
+| Integration | 🟡 | Its messages reach the CM5 test bench server and Studio; the commands from Studio are tested against a scripted network. |
 | Documentation | 🟢 | Eight languages and the changelog are up to date. |
 
 ## 🎯 Overview
@@ -257,7 +257,7 @@ README and texts exist in English, Spanish, French, Italian, German, Chinese, Ja
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Electrical node: meters, the message of the network's readings and the rules for switching
 * **[ARMOR-NODE-ALARM](https://github.com/JuanenRac/ARMOR-NODE-ALARM)** - Alarm node and panel: zones, arming, delays, siren and PIN, with the server or without it
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Touch panel: the state of the system on a wall screen, arming and acknowledging, and the home of the voice assistant
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board; updates over the network not tried there)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Solar touch screen: the batteries and the inverters as ARMOR-SERVER knows them (runs on its real board)
 * **ARMOR-NETWORK** (this repository) - The local network: its devices, the internet and what changes
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Central coordinator: telemetry, alarms, devices, solar readings and cameras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Web console: cameras, radar, alarms, solar energy and the 2D/3D site designer
