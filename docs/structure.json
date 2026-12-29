@@ -222,14 +222,14 @@
     {
      "name": "images/",
      "desc": {
-      "en": "banner, icon, README pictures",
-      "es": "banner, icono, imágenes del README",
-      "de": "Banner, Symbol, README-Bilder",
-      "fr": "bannière, icône, images du README",
-      "it": "banner, icona, immagini del README",
-      "ja": "バナー、アイコン、README の画像",
-      "zh": "横幅图、图标、README 图片",
-      "pt": "faixa, ícone, imagens do README"
+      "en": "banner, icon, README pictures and screenshots",
+      "es": "banner, icono, imágenes y capturas del README",
+      "de": "Banner, Symbol, README-Bilder und Screenshots",
+      "fr": "bannière, icône, images et captures du README",
+      "it": "banner, icona, immagini e schermate",
+      "ja": "バナー、アイコン、画像、スクリーンショット",
+      "zh": "横幅图、图标、图片和屏幕截图",
+      "pt": "faixa, ícone, imagens e capturas do README"
      },
      "tree_desc": {
       "en": "banner, icon and the pictures of the README",

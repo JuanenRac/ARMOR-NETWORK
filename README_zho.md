@@ -103,6 +103,16 @@ ARMOR-NETWORK 是家族观察本地网络的眼睛。它运行在网络中的一
   <img src="images/architecture.svg" alt="ARMOR-NETWORK architecture: the local network it looks at, the modules of the node and what it tells the server, Studio and the broker" width="100%">
 </p>
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/demo-network.png" alt="演示中的虚构网络" width="100%">
+</p>
+
+<p align="center"><em>演示描述一个虚构的家庭：互联网状态、设备、开放端口和警告。不会探测网络中的任何内容。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 |

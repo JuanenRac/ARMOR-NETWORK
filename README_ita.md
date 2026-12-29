@@ -103,6 +103,16 @@ ARMOR-NETWORK è l'occhio della famiglia sulla rete locale. Gira su una macchina
   <img src="images/architecture.svg" alt="ARMOR-NETWORK architecture: the local network it looks at, the modules of the node and what it tells the server, Studio and the broker" width="100%">
 </p>
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/demo-network.png" alt="La rete inventata della demo" width="100%">
+</p>
+
+<p align="center"><em>La demo descrive una casa inventata: stato di internet, dispositivi, porte aperte e avvisi. Nella rete non viene sondato nulla.</em></p>
+
 ## 🔒 Sicurezza e protezione
 
 | Minaccia | Difesa |

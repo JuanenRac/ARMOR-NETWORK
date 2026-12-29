@@ -103,6 +103,16 @@ ARMOR-NETWORK はファミリーのローカルネットワークを見る目で
   <img src="images/architecture.svg" alt="ARMOR-NETWORK architecture: the local network it looks at, the modules of the node and what it tells the server, Studio and the broker" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/demo-network.png" alt="デモの架空ネットワーク" width="100%">
+</p>
+
+<p align="center"><em>デモは架空の家を表示します：インターネットの状態、機器、開いているポート、警告。ネットワークは何も調べません。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 防御 |
