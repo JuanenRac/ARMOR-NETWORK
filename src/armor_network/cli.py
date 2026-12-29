@@ -26,7 +26,7 @@ from . import __version__, config_file, oui, router_login
 from .agent import Agent, Config, NetworkIO
 from .ipnet import ScanRefused, check_scan_range, is_private_address
 from .mqtt_out import NODE_ID, MqttError, check_mqtt_url, publish as mqtt_publish
-from .orders import DEFAULT_PUBLIC_URL, check_dns_name, check_public_url
+from .orders import DEFAULT_PUBLIC_URL, check_dns_name, check_public_url, set_pin_directory
 from .publisher import DeliveryError, check_server_url, deliver
 from .seal import seal_text
 from .services import PROFILES
@@ -298,6 +298,7 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError:
                 print(f"--allow-dhcp {address!r} is not an address", file=sys.stderr)
                 return 2
+        set_pin_directory(args.data_dir)
         config = Config(node_id=args.node_id, profile=args.profile, no_ports=args.no_ports, skip=skip, data_dir=args.data_dir, scan_every_s=args.scan_every,
                         rogue_dhcp=rogue_dhcp, dhcp_allowed=allowed_dhcp, router_igd=router_igd, router_login=router is not None,
                         internet_every_s=args.internet_every, public_info=not args.no_public_info, public_url=public_url, dns_name=dns_name)
