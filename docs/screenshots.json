@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "demo-network.png",
+      "alt": {
+        "en": "The made-up network of the demo",
+        "es": "La red inventada de la demostración",
+        "de": "Das erfundene Netzwerk der Demo",
+        "fr": "Le réseau fictif de la démo",
+        "it": "La rete inventata della demo",
+        "ja": "デモの架空ネットワーク",
+        "zh": "演示中的虚构网络",
+        "pt": "A rede inventada da demonstração"
+      },
+      "caption": {
+        "en": "The demo describes a made-up house: internet state, devices, open ports and warnings. Nothing on the network is probed.",
+        "es": "La demostración describe una casa inventada: estado de internet, equipos, puertos abiertos y avisos. No se sondea nada de la red.",
+        "de": "Die Demo beschreibt ein erfundenes Haus: Internetstatus, Geräte, offene Ports und Warnungen. Im Netzwerk wird nichts abgefragt.",
+        "fr": "La démo décrit une maison fictive : état d'internet, appareils, ports ouverts et alertes. Rien n'est sondé sur le réseau.",
+        "it": "La demo descrive una casa inventata: stato di internet, dispositivi, porte aperte e avvisi. Nella rete non viene sondato nulla.",
+        "ja": "デモは架空の家を表示します：インターネットの状態、機器、開いているポート、警告。ネットワークは何も調べません。",
+        "zh": "演示描述一个虚构的家庭：互联网状态、设备、开放端口和警告。不会探测网络中的任何内容。",
+        "pt": "A demonstração descreve uma casa inventada: estado da internet, equipamentos, portas abertas e avisos. Nada é sondado na rede."
+      }
+    }
+  ]
+}
