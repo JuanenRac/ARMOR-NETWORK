@@ -48,7 +48,7 @@ def parse_proc_net_arp(text: str) -> dict[str, str]:
 
 
 def parse_ip_neigh(text: str) -> dict[str, str]:
-    """`ip neigh`: `192.168.0.1 dev eth0 lladdr aa:bb:cc:dd:ee:ff REACHABLE`; FAILED and INCOMPLETE entries have no address."""
+    """`ip neigh`: `192.168.50.1 dev eth0 lladdr aa:bb:cc:dd:ee:ff REACHABLE`; FAILED and INCOMPLETE entries have no address."""
     table: dict[str, str] = {}
     for line in text.splitlines():
         if "FAILED" in line or "INCOMPLETE" in line:

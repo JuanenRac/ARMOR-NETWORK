@@ -90,47 +90,47 @@ class Credential(unittest.TestCase):
             self.assertTrue(why)
 
     def test_the_password_is_never_in_the_text_of_the_login(self):
-        login = RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET)
+        login = RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET)
         self.assertNotIn(SECRET, repr(login))
         self.assertIn("password=set", repr(login))
 
 
 class Addresses(unittest.TestCase):
     def test_only_a_private_address_without_a_login_in_it(self):
-        self.assertIsNone(router_login.check_url("http://192.168.0.1:49000", "tr064", False))
+        self.assertIsNone(router_login.check_url("http://192.168.50.1:49000", "tr064", False))
         self.assertIsNone(router_login.check_url("https://192.168.1.1", "openwrt", False))
-        for url in ("http://8.8.8.8", "ftp://192.168.0.1", "http://user:pw@192.168.0.1", "http:///x", "192.168.0.1"):
+        for url in ("http://8.8.8.8", "ftp://192.168.50.1", "http://user:pw@192.168.50.1", "http:///x", "192.168.50.1"):
             self.assertIsNotNone(router_login.check_url(url, "tr064", False), url)
 
     def test_the_openwrt_login_does_not_go_over_plain_http_unless_asked(self):
         self.assertIsNotNone(router_login.check_url("http://192.168.1.1", "openwrt", False))
         self.assertIsNone(router_login.check_url("http://192.168.1.1", "openwrt", True))
-        self.assertEqual(router_login.default_url("tr064", "192.168.0.1"), "http://192.168.0.1:49000")
+        self.assertEqual(router_login.default_url("tr064", "192.168.50.1"), "http://192.168.50.1:49000")
         self.assertEqual(router_login.default_url("openwrt", "192.168.1.1"), "https://192.168.1.1")
 
 
 class Reading(unittest.TestCase):
     def test_tr064_names_the_devices(self):
-        entries = [("192.168.0.30", "AA:BB:CC:00:00:30", "plug-kitchen"), ("192.168.0.31", "aa:bb:cc:00:00:31", "tv")]
-        login = RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET)
-        self.assertEqual(router_login.read_names(login, tr064_answer(entries)), {"192.168.0.30": "plug-kitchen", "192.168.0.31": "tv"})
+        entries = [("192.168.50.30", "AA:BB:CC:00:00:30", "plug-kitchen"), ("192.168.50.31", "aa:bb:cc:00:00:31", "tv")]
+        login = RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET)
+        self.assertEqual(router_login.read_names(login, tr064_answer(entries)), {"192.168.50.30": "plug-kitchen", "192.168.50.31": "tv"})
 
     def test_a_wrong_password_a_silent_router_and_garbage_give_nothing(self):
-        entries = [("192.168.0.30", "aa:bb:cc:00:00:30", "plug")]
-        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", "wrong"), tr064_answer(entries)))
-        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET), lambda *a: (0, "")))
-        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET), lambda *a: (200, "<html>not it</html>")))
-        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", ""), tr064_answer(entries)), "no password: nothing is asked")
+        entries = [("192.168.50.30", "aa:bb:cc:00:00:30", "plug")]
+        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", "wrong"), tr064_answer(entries)))
+        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET), lambda *a: (0, "")))
+        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET), lambda *a: (200, "<html>not it</html>")))
+        self.assertIsNone(router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", ""), tr064_answer(entries)), "no password: nothing is asked")
 
     def test_what_a_router_says_is_cleaned(self):
-        entries = [("192.168.0.30", "aa:bb:cc:00:00:30", "o'brien\"s tv"), ("192.168.0.35", "aa:bb:cc:00:00:35", "<script>x</script>"), ("8.8.8.8", "aa:bb:cc:00:00:31", "outside"), ("192.168.0.32", "aa:bb:cc:00:00:32", "n" * 200),
-                   ("192.168.0.33", "aa:bb:cc:00:00:33", ""), ("192.168.0.34", "not-a-mac", "ok-name")]
-        names = router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET), tr064_answer(entries))
-        self.assertEqual(set(names), {"192.168.0.30", "192.168.0.32", "192.168.0.34"})
-        self.assertEqual(names["192.168.0.30"], "obriens tv")
-        self.assertNotIn("192.168.0.35", names, "markup in a name drops the entry")
-        self.assertEqual(len(names["192.168.0.32"]), router_login.MAX_NAME)
-        self.assertEqual(names["192.168.0.34"], "ok-name")
+        entries = [("192.168.50.30", "aa:bb:cc:00:00:30", "o'brien\"s tv"), ("192.168.50.35", "aa:bb:cc:00:00:35", "<script>x</script>"), ("8.8.8.8", "aa:bb:cc:00:00:31", "outside"), ("192.168.50.32", "aa:bb:cc:00:00:32", "n" * 200),
+                   ("192.168.50.33", "aa:bb:cc:00:00:33", ""), ("192.168.50.34", "not-a-mac", "ok-name")]
+        names = router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET), tr064_answer(entries))
+        self.assertEqual(set(names), {"192.168.50.30", "192.168.50.32", "192.168.50.34"})
+        self.assertEqual(names["192.168.50.30"], "obriens tv")
+        self.assertNotIn("192.168.50.35", names, "markup in a name drops the entry")
+        self.assertEqual(len(names["192.168.50.32"]), router_login.MAX_NAME)
+        self.assertEqual(names["192.168.50.34"], "ok-name")
 
     def test_the_number_of_entries_is_bounded(self):
         entries = [(f"192.168.1.{i % 250}", "aa:bb:cc:00:00:01", f"d{i}") for i in range(1000)]
@@ -139,7 +139,7 @@ class Reading(unittest.TestCase):
         def http(url, body, headers, user, password):
             asked.append(body)
             return tr064_answer(entries)(url, body, headers, user, password)
-        router_login.read_names(RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", SECRET), http)
+        router_login.read_names(RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", SECRET), http)
         self.assertLessEqual(len(asked), router_login.MAX_ENTRIES + 1)
 
     def test_only_read_only_questions_can_be_built(self):
@@ -200,7 +200,7 @@ class Wiring(unittest.TestCase):
     def run_agent(self, **config):
         clock = [0]
         io = SimIO(lambda: clock[0])
-        io.router_answer = {"192.168.0.30": "plug-kitchen"}
+        io.router_answer = {"192.168.50.30": "plug-kitchen"}
         agent = Agent(io, Config(scan_every_s=10, publish_every_s=10, internet_every_s=5, **config))
         for turn in range(8):
             clock[0] = io._t0 + turn * 10_000
@@ -208,7 +208,7 @@ class Wiring(unittest.TestCase):
         return agent
 
     def test_the_router_names_a_device_only_when_the_login_is_on(self):
-        plug = lambda agent: next(d for d in agent.inventory.devices.values() if d.ip == "192.168.0.30")   # noqa: E731
+        plug = lambda agent: next(d for d in agent.inventory.devices.values() if d.ip == "192.168.50.30")   # noqa: E731
         self.assertIsNone(plug(self.run_agent()).hostname, "off by default")
         self.assertEqual(plug(self.run_agent(router_login=True)).hostname, "plug-kitchen")
 
@@ -222,7 +222,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(agent._router_names, {})
 
     def test_the_real_layer_asks_nothing_without_a_login(self):
-        self.assertIsNone(system_io.SystemIO().router_names("192.168.0.1"))
+        self.assertIsNone(system_io.SystemIO().router_names("192.168.50.1"))
         with mock.patch.object(system_io, "_router_http") as http:
             self.assertIsNone(system_io.SystemIO(router=RouterLogin("tr064", "", "u", SECRET)).router_names("8.8.8.8"))
             http.assert_not_called()
@@ -230,8 +230,8 @@ class Wiring(unittest.TestCase):
     def test_the_real_layer_uses_the_gateway_when_no_address_was_given(self):
         seen = []
         with mock.patch.object(system_io, "_router_http", side_effect=lambda url, *a: seen.append(url) or (0, "")):
-            system_io.SystemIO(router=RouterLogin("tr064", "", "u", SECRET)).router_names("192.168.0.1")
-        self.assertEqual(seen, ["http://192.168.0.1:49000/upnp/control/hosts"])
+            system_io.SystemIO(router=RouterLogin("tr064", "", "u", SECRET)).router_names("192.168.50.1")
+        self.assertEqual(seen, ["http://192.168.50.1:49000/upnp/control/hosts"])
 
 
 class Cli(unittest.TestCase):

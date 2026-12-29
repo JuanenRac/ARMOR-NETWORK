@@ -86,7 +86,7 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(mqtt_out.connect_packet("x", "", "orphan")[9], 0x02, "a password without a user name is not sent")
 
     def test_only_a_plain_broker_address_is_taken(self):
-        self.assertEqual(mqtt_out.check_mqtt_url("mqtt://192.168.0.180:18883"), "mqtt://192.168.0.180:18883")
+        self.assertEqual(mqtt_out.check_mqtt_url("mqtt://192.0.2.10:18883"), "mqtt://192.0.2.10:18883")
         self.assertEqual(mqtt_out.check_mqtt_url("mqtts://broker.example"), "mqtts://broker.example")
         for bad in ("http://x", "mqtt://u:p@x", "mqtt://x/topic", "mqtt://x?a=1", "x", ""):
             with self.subTest(bad), self.assertRaises(ValueError):

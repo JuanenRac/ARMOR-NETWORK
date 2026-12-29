@@ -31,14 +31,14 @@ from armor_network.sim_io import SimIO  # noqa: E402
 class Neighbours(unittest.TestCase):
     def test_a_pair_inside_a_foreign_network_is_not_kept(self):
         table: dict[str, str] = {}
-        neighbors._pair("192.168.0.5", "aa:bb:cc:dd:ee:01", table, "8.8.8.8")
+        neighbors._pair("192.168.50.5", "aa:bb:cc:dd:ee:01", table, "8.8.8.8")
         self.assertEqual(table, {})
-        neighbors._pair("192.168.0.5", "aa:bb:cc:dd:ee:01", table, "192.168.0.1")
-        self.assertEqual(table, {"192.168.0.5": "aa:bb:cc:dd:ee:01"})
+        neighbors._pair("192.168.50.5", "aa:bb:cc:dd:ee:01", table, "192.168.50.1")
+        self.assertEqual(table, {"192.168.50.5": "aa:bb:cc:dd:ee:01"})
 
     def test_a_neighbour_line_with_an_address_and_no_hardware_address_is_left_out(self):
-        text = "192.168.0.9 dev eth0 REACHABLE\n192.168.0.10 dev eth0 lladdr aa:bb:cc:dd:ee:10 REACHABLE"
-        self.assertEqual(neighbors.parse_ip_neigh(text), {"192.168.0.10": "aa:bb:cc:dd:ee:10"})
+        text = "192.168.50.9 dev eth0 REACHABLE\n192.168.50.10 dev eth0 lladdr aa:bb:cc:dd:ee:10 REACHABLE"
+        self.assertEqual(neighbors.parse_ip_neigh(text), {"192.168.50.10": "aa:bb:cc:dd:ee:10"})
 
 
 def bare_offer(options: bytes, xid: int = 7) -> bytes:
@@ -105,9 +105,9 @@ class RouterAnswers(unittest.TestCase):
                 return 200, "<NewHostNumberOfEntries>2</NewHostNumberOfEntries>"
             if "<NewIndex>0</NewIndex>" in text:
                 return 500, ""
-            return 200, "<NewIPAddress>192.168.0.31</NewIPAddress><NewMACAddress>aa:bb:cc:00:00:31</NewMACAddress><NewHostName>tv</NewHostName>"
-        login = RouterLogin("tr064", "http://192.168.0.1:49000", "fritz", "secret")
-        self.assertEqual(router_login.read_names(login, http), {"192.168.0.31": "tv"})
+            return 200, "<NewIPAddress>192.168.50.31</NewIPAddress><NewMACAddress>aa:bb:cc:00:00:31</NewMACAddress><NewHostName>tv</NewHostName>"
+        login = RouterLogin("tr064", "http://192.168.50.1:49000", "fritz", "secret")
+        self.assertEqual(router_login.read_names(login, http), {"192.168.50.31": "tv"})
 
     def test_openwrt_leases_that_are_not_a_list_give_nothing(self):
         session = "a" * 32
@@ -180,18 +180,18 @@ class MadeUpNetwork(unittest.TestCase):
 
     def test_the_made_up_router_page_answers_to_a_look_and_to_every_kind_of_login(self):
         io_ = SimIO(lambda: 0)
-        self.assertEqual(io_.http_look("192.168.0.1", 80), {"ok": True, "output": "http://192.168.0.1:80/ -> HTTP 200\ntitle: router"})
-        self.assertFalse(io_.http_look("192.168.0.1", 8080)["ok"])
-        none = io_.inspect_web("192.168.0.1", None, None, None)
+        self.assertEqual(io_.http_look("192.168.50.1", 80), {"ok": True, "output": "http://192.168.50.1:80/ -> HTTP 200\ntitle: router"})
+        self.assertFalse(io_.http_look("192.168.50.1", 8080)["ok"])
+        none = io_.inspect_web("192.168.50.1", None, None, None)
         self.assertIn("login: required (Digest), no login was given", none["output"])
-        refused = io_.inspect_web("192.168.0.1", 80, "root", "wrong")
+        refused = io_.inspect_web("192.168.50.1", 80, "root", "wrong")
         self.assertFalse(refused["ok"])
         self.assertIn("login: refused", refused["output"])
-        accepted = io_.inspect_web("192.168.0.1", 80, "admin", "admin")
+        accepted = io_.inspect_web("192.168.50.1", 80, "admin", "admin")
         self.assertTrue(accepted["ok"])
         self.assertIn("factory login", accepted["output"])
         self.assertIn("title: router", accepted["output"])
-        absent = io_.inspect_web("192.168.0.77", 80, None, None)       # joins on the third tick: not there yet
+        absent = io_.inspect_web("192.168.50.77", 80, None, None)       # joins on the third tick: not there yet
         self.assertFalse(absent["ok"])
         self.assertIn("no web interface answered", absent["output"])
 
@@ -214,13 +214,13 @@ def results_of(agent, *order_list):
 class AgentEdges(unittest.TestCase):
     def test_an_order_of_a_kind_nobody_knows_is_refused_by_name(self):
         agent, _, _ = started()
-        result = results_of(agent, orders.Order("u1", "explode", ip="192.168.0.50"))["u1"]
+        result = results_of(agent, orders.Order("u1", "explode", ip="192.168.50.50"))["u1"]
         self.assertEqual((result["ok"], result["output"]), (False, "unknown order"))
 
     def test_an_answer_with_no_text_travels_without_one(self):
         agent, io_, _ = started()
         io_.inspect_web = lambda ip, port, user, password: {"ok": False}
-        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.0.50", user="admin", password="p", login_withheld=True))["w1"]
+        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50", user="admin", password="p", login_withheld=True))["w1"]
         self.assertFalse(result["ok"])
         self.assertNotIn("output", result)
 
@@ -228,7 +228,7 @@ class AgentEdges(unittest.TestCase):
         agent, io_, _ = started()
         calls = []
         io_.inspect_web = lambda ip, port, user, password: calls.append((user, password)) or {"ok": True, "output": "looked"}
-        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.0.50"))["w1"]
+        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50"))["w1"]
         self.assertEqual(calls, [(None, None)])
         self.assertEqual(result["output"], "looked")
 
@@ -248,7 +248,7 @@ class AgentEdges(unittest.TestCase):
     def test_a_message_of_an_interface_with_no_router_and_before_any_sweep_carries_neither(self):
         io_ = SimIO(Clock(0))
         agent = Agent(io_, Config())
-        message = agent.build_message(1_000, {"name": "eth0", "ip": "192.168.0.10", "cidr": "192.168.0.0/24"})
+        message = agent.build_message(1_000, {"name": "eth0", "ip": "192.168.50.10", "cidr": "192.168.50.0/24"})
         self.assertNotIn("gateway", message["interface"])
         self.assertNotIn("rx_bps", message["interface"])
         self.assertNotIn("scan", message)

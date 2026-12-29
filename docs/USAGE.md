@@ -7,7 +7,7 @@ armor-network scan                       # look once and print: the interface, t
 armor-network scan --json                # the message itself
 armor-network internet                   # three rounds of the internet check; exit status 0 when it is up
 armor-network oui 24:0a:c4:11:22:33      # who made a network card
-armor-network watch --server-url http://192.168.0.10:18080 --ingest-token ...      # keep watching and tell ARMOR-SERVER
+armor-network watch --server-url http://192.168.50.10:18080 --ingest-token ...      # keep watching and tell ARMOR-SERVER
 armor-network demo --count 3 --validate  # a made-up house; --validate checks every message against ARMOR-COMMON
 ```
 

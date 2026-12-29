@@ -43,23 +43,23 @@ class SimDevice:
 
 def default_devices() -> list[SimDevice]:
     return [
-        SimDevice("192.168.0.1", "14:2e:5e:86:d9:62", "router", [], {80: ("http", "Router login"), 443: ("https", None), 53: ("dns", None)}, 64),
-        SimDevice("192.168.0.12", "96:b3:ed:0b:1c:18", "juans-iphone", ["_companion-link._tcp"], {}, 64),
-        SimDevice("192.168.0.30", _mac_of("Espressif", "11:22:33"), None, [], {80: ("http", "ESP32 Smart plug")}, 64, leaves=9, returns=15),
-        SimDevice("192.168.0.203", _mac_of("Hangzhou Hikvision", "aa:bb:01"), "cam-garage", [], {80: ("http", "DNVRS-Webs"), 554: ("rtsp", None), 37777: ("dahua", None)}, 64,
+        SimDevice("192.168.50.1", "14:2e:5e:00:00:01", "router", [], {80: ("http", "Router login"), 443: ("https", None), 53: ("dns", None)}, 64),
+        SimDevice("192.168.50.12", "96:00:00:00:00:12", "sim-phone", ["_companion-link._tcp"], {}, 64),
+        SimDevice("192.168.50.30", _mac_of("Espressif", "11:22:33"), None, [], {80: ("http", "ESP32 Smart plug")}, 64, leaves=9, returns=15),
+        SimDevice("192.168.50.203", _mac_of("Hangzhou Hikvision", "aa:bb:01"), "cam-garage", [], {80: ("http", "DNVRS-Webs"), 554: ("rtsp", None), 37777: ("dahua", None)}, 64,
                   opens={7: {80: ("http", "DNVRS-Webs"), 554: ("rtsp", None), 37777: ("dahua", None), 23: ("telnet", "login:")}}),
-        SimDevice("192.168.0.40", _mac_of("Brother", "cc:dd:02"), "printer", ["_ipp._tcp"], {9100: ("jetdirect", None), 631: ("ipp", None)}, 64),
-        SimDevice("192.168.0.50", _mac_of("Google", "ee:ff:03"), "Living room TV", ["_googlecast._tcp"], {8008: ("cast", None)}, 64),
-        SimDevice("192.168.0.60", _mac_of("Synology", "12:34:04"), "diskstation", ["_smb._tcp"], {5000: ("http-alt", "DiskStation"), 445: ("smb", None)}, 64),
-        SimDevice("192.168.0.180", _mac_of("Raspberry", "56:78:05"), "cm5", ["_ssh._tcp"], {22: ("ssh", "SSH-2.0-OpenSSH_9.2"), 3000: ("http-alt", "ARMOR")}, 64),
-        SimDevice("192.168.0.77", "de:ad:be:ef:00:77", None, [], {23: ("telnet", "BusyBox login:"), 80: ("http", "Webcam")}, 64, joins=3),
+        SimDevice("192.168.50.40", _mac_of("Brother", "cc:dd:02"), "printer", ["_ipp._tcp"], {9100: ("jetdirect", None), 631: ("ipp", None)}, 64),
+        SimDevice("192.168.50.50", _mac_of("Google", "ee:ff:03"), "Living room TV", ["_googlecast._tcp"], {8008: ("cast", None)}, 64),
+        SimDevice("192.168.50.60", _mac_of("Synology", "12:34:04"), "diskstation", ["_smb._tcp"], {5000: ("http-alt", "DiskStation"), 445: ("smb", None)}, 64),
+        SimDevice("192.168.50.180", _mac_of("Raspberry", "56:78:05"), "mini-server", ["_ssh._tcp"], {22: ("ssh", "SSH-2.0-OpenSSH_9.2"), 3000: ("http-alt", "ARMOR")}, 64),
+        SimDevice("192.168.50.77", "de:ad:be:ef:00:77", None, [], {23: ("telnet", "BusyBox login:"), 80: ("http", "Webcam")}, 64, joins=3),
     ]
 
 
 class SimIO:
     settle_s = 0.0
 
-    def __init__(self, clock: Callable[[], int] | None = None, tick_ms: int = 10_000, devices: list[SimDevice] | None = None, cidr: str = "192.168.0.0/24",
+    def __init__(self, clock: Callable[[], int] | None = None, tick_ms: int = 10_000, devices: list[SimDevice] | None = None, cidr: str = "192.168.50.0/24",
                  outage: tuple[int, int] = (11, 16), lan_outage: tuple[int, int] = (20, 23), conflict_at: int = 26) -> None:
         self._clock = clock or (lambda: int(time.time() * 1000))
         self._t0 = self._clock()
@@ -107,7 +107,10 @@ class SimIO:
         pass
 
     def interface(self) -> dict:
-        return {"name": "Simulated LAN", "ip": "192.168.0.10", "cidr": self.cidr, "gateway": "192.168.0.1", "mac": "c0:35:32:d6:35:77"}
+        return {"name": "Simulated LAN", "ip": "192.168.50.10", "cidr": self.cidr, "gateway": "192.168.50.1", "mac": "c0:35:32:00:00:10"}
+
+    def own_name(self) -> str | None:
+        return "sim-host"      # never the name of the computer that runs the demonstration
 
     def all_hosts(self) -> list[str]:
         from .ipnet import hosts_of
@@ -122,7 +125,7 @@ class SimIO:
             return {}
         table = {d.ip: d.mac for d in self.devices if self._present(d)}
         if self.tick >= self.conflict_at:
-            table["192.168.0.1"] = "de:ad:be:ef:01:01"        # somebody else answers for the router
+            table["192.168.50.1"] = "de:ad:be:ef:01:01"        # somebody else answers for the router
         return table
 
     def ping_many(self, ips: list[str]) -> dict[str, tuple[float, int | None]]:
@@ -132,7 +135,7 @@ class SimIO:
         by_ip = {d.ip: d for d in self.devices}
         for ip in ips:
             device = by_ip.get(ip)
-            if device is not None and self._present(device) and device.hostname != "juans-iphone":    # a phone that does not answer echoes
+            if device is not None and self._present(device) and device.hostname != "sim-phone":    # a phone that does not answer echoes
                 found[ip] = (1.0 + (int(ip.rsplit(".", 1)[1]) % 7), device.ttl)
         return found
 
@@ -169,7 +172,7 @@ class SimIO:
         return {"ip": self.public_ip, "city": "Madrid", "region": "Madrid", "country": "ES", "org": "AS64496 EXAMPLE TELECOM", "timezone": "Europe/Madrid"}
 
     def traceroute(self, ip: str) -> str:
-        return f" 1  192.168.0.1  1.2 ms\n 2  {ip}  2.0 ms"
+        return f" 1  192.168.50.1  1.2 ms\n 2  {ip}  2.0 ms"
 
     def wake(self, mac: str, broadcast: str) -> str:
         self.woken.append((mac, broadcast))

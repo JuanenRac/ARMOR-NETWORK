@@ -102,7 +102,7 @@ class WatchTests(unittest.TestCase):
         self.assertIn("together", err)
 
     def test_a_server_across_the_network_over_plain_http_is_warned_about_and_a_local_one_is_not(self):
-        for url, warned in (("http://192.168.0.5:8080", True), ("http://127.0.0.1:1", False), ("http://localhost:1", False), ("https://armor.example", False)):
+        for url, warned in (("http://192.168.50.5:8080", True), ("http://127.0.0.1:1", False), ("http://localhost:1", False), ("https://armor.example", False)):
             with mock.patch.object(cli, "deliver", side_effect=DeliveryError("down")), tempfile.TemporaryDirectory() as folder:
                 code, _out, err = run_cli("demo", "--count", "1", "--tick-s", "2", "--data-dir", folder, "--server-url", url, "--ingest-token", "tok", "--no-public-info")
             self.assertEqual(code, 0, url)
@@ -110,8 +110,8 @@ class WatchTests(unittest.TestCase):
             self.assertIn("UNDELIVERED", err)                                         # a server that is down does not stop the watch
 
     def test_require_tls_turns_the_plain_http_warning_into_a_refusal(self):
-        for url, flag, env, refused in (("http://192.168.0.5:8080", True, None, True), ("http://192.168.0.5:8080", False, {"ARMOR_NETWORK_REQUIRE_TLS": "1"}, True),
-                                        ("http://192.168.0.5:8080", False, {"ARMOR_NETWORK_REQUIRE_TLS": "0"}, False), ("http://127.0.0.1:1", True, None, False),
+        for url, flag, env, refused in (("http://192.168.50.5:8080", True, None, True), ("http://192.168.50.5:8080", False, {"ARMOR_NETWORK_REQUIRE_TLS": "1"}, True),
+                                        ("http://192.168.50.5:8080", False, {"ARMOR_NETWORK_REQUIRE_TLS": "0"}, False), ("http://127.0.0.1:1", True, None, False),
                                         ("http://localhost:1", True, None, False), ("https://armor.example", True, None, False)):
             extra = ["--require-tls"] if flag else []
             with mock.patch.object(cli, "deliver", side_effect=DeliveryError("down")), tempfile.TemporaryDirectory() as folder:
@@ -122,7 +122,7 @@ class WatchTests(unittest.TestCase):
     def test_is_local(self):
         for local in ("http://localhost:8080", "http://127.0.0.1", "http://127.1.2.3:9", "http://[::1]:80", "http://LOCALHOST"):
             self.assertTrue(cli._is_local(local), local)
-        for other in ("http://192.168.0.5", "http://127.evil.example", "http://127.0.0.1.evil.example", "http://example.org", "http://10.0.0.1", "http://", "nonsense", "http://0.0.0.0"):
+        for other in ("http://192.168.50.5", "http://127.evil.example", "http://127.0.0.1.evil.example", "http://example.org", "http://10.0.0.1", "http://", "nonsense", "http://0.0.0.0"):
             self.assertFalse(cli._is_local(other), other)
 
     def test_the_orders_in_the_answer_reach_the_agent(self):
@@ -166,9 +166,9 @@ class WatchTests(unittest.TestCase):
             self.assertEqual(code, 2, text)
             self.assertIn("--dhcp-interface", err)
         with mock.patch.object(cli, "SystemIO", side_effect=house) as system, mock.patch.object(cli, "_run_loop", return_value=0), tempfile.TemporaryDirectory() as folder:
-            code, _out, _err = run_cli("watch", "--rogue-dhcp", "--dhcp-interface", "192.168.0.7", "--data-dir", folder, "--no-public-info")
+            code, _out, _err = run_cli("watch", "--rogue-dhcp", "--dhcp-interface", "192.168.50.7", "--data-dir", folder, "--no-public-info")
         self.assertEqual(code, 0)
-        system.assert_called_once_with(cidr=None, dhcp_local="192.168.0.7")
+        system.assert_called_once_with(cidr=None, dhcp_local="192.168.50.7")
 
     def test_a_demo_probes_nothing_real(self):
         with mock.patch.object(cli, "SystemIO", side_effect=AssertionError("the real network was touched")), tempfile.TemporaryDirectory() as folder:
