@@ -222,11 +222,11 @@ class ParserTests(unittest.TestCase):
     def test_netbios(self):
         query = parsers.nbstat_query()
         self.assertEqual(len(query), 50)
-        name = b"JUANEN".ljust(15) + b"\x00" + struct.pack(">H", 0x0400)
+        name = b"SIM-PC".ljust(15) + b"\x00" + struct.pack(">H", 0x0400)
         group = b"WORKGROUP".ljust(15) + b"\x00" + struct.pack(">H", 0x8400)
         body = bytes([2]) + group + name + b"\x00" * 6
         answer = struct.pack(">HHHHHH", 0x4152, 0x8400, 0, 1, 0, 0) + b"\x20" + b"CKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" + b"\x00" + struct.pack(">HHIH", 0x21, 1, 0, len(body)) + body
-        self.assertEqual(parsers.parse_nbstat(answer), "JUANEN")          # the group name is skipped
+        self.assertEqual(parsers.parse_nbstat(answer), "SIM-PC")          # the group name is skipped
         for bad in (b"", b"\x00" * 30, answer[:60], answer[:12] + b"\xff" + answer[13:]):
             self.assertIsNone(parsers.parse_nbstat(bad))
 
@@ -309,7 +309,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(guess(ports={22, 8080}), "server")
         self.assertEqual(guess(vendor="Espressif Inc."), "iot")
         self.assertEqual(guess(vendor="Hangzhou Hikvision Digital Technology"), "camera")
-        self.assertEqual(guess(vendor="Apple, Inc.", hostname="Juans-iPhone"), "phone")
+        self.assertEqual(guess(vendor="Apple, Inc.", hostname="Alexs-iPhone"), "phone")
         self.assertEqual(guess(randomized=True), "phone")
         self.assertEqual(guess(), "unknown")
         self.assertEqual(guess(is_gateway=True, ports={554}), "router")                 # the router first, whatever it opens
