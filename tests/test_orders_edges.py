@@ -216,18 +216,36 @@ class PinFileTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             self.assertEqual([item.name for item in Path(folder).iterdir()], ["pins.json"])
 
-    def test_a_damaged_or_foreign_file_starts_again_from_nothing(self):
+    def test_a_damaged_or_foreign_file_trusts_nothing_and_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "pins.json"
             for text in ("{broken", "[1, 2]", '"text"', ""):
                 path.write_text(text, encoding="utf-8")
-                self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "new", text)
+                self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "unavailable", text)
+                self.assertEqual(path.read_text(encoding="utf-8"), text)
 
-    def test_a_file_that_cannot_be_written_still_gives_an_answer(self):
+    def test_a_file_that_cannot_be_written_trusts_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
             blocker = Path(folder) / "file"
             blocker.write_text("x", encoding="utf-8")
-            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, blocker / "pins.json"), "new")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, blocker / "pins.json"), "unavailable")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "b" * 64, blocker / "pins.json"), "unavailable")
+
+    def test_the_certificates_are_kept_in_the_data_folder_and_the_old_ones_are_taken_along(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder) / "home"
+            orders.check_pin("192.168.50.9", 443, "a" * 64, home / ".armor-network" / "https-pins.json")
+            data = Path(folder) / "data"
+            with mock.patch.dict(os.environ, {}, clear=False), mock.patch.object(orders.Path, "home", return_value=home):
+                os.environ.pop("ARMOR_NETWORK_PINS", None)
+                orders.set_pin_directory(data)
+                try:
+                    self.assertEqual(orders.pin_file(), data / "https-pins.json")
+                    self.assertEqual(orders.check_pin("192.168.50.9", 443, "b" * 64), "changed")
+                    self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64), "same")
+                    self.assertTrue((data / "https-pins.json").is_file())
+                finally:
+                    orders.set_pin_directory(None)
 
     def test_the_default_place_comes_from_the_environment(self):
         with mock.patch.dict(os.environ, {"ARMOR_NETWORK_PINS": "/somewhere/pins.json"}):

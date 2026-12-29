@@ -22,7 +22,7 @@ armor-network demo --count 3 --validate  # a made-up house; --validate checks ev
 | `--profile quick\|standard` | 17 or 44 ports per device (default `quick`) |
 | `--no-ports` | do not look at ports at all |
 | `--skip IP` | never probe this address (repeatable) |
-| `--data-dir` | where the inventory and the outages are kept between runs (default `armor-network-data`) |
+| `--data-dir` | where the inventory, the certificates seen on the devices (`https-pins.json`, or the file named by `ARMOR_NETWORK_PINS`) and the outages are kept between runs (default `armor-network-data`) |
 | `--scan-every`, `--internet-every` | seconds between sweeps (60) and internet checks (5) |
 | `--require-tls` | refuse to start (exit 2) when the server is on another machine and its address is plain `http://`, instead of only warning; `ARMOR_NETWORK_REQUIRE_TLS=1` does the same. Off by default; `https://` and a server on this same machine are always accepted |
 | `--count N` | stop after N messages (0: never) |

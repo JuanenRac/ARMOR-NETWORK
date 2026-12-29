@@ -341,7 +341,8 @@ class InspectTests(unittest.TestCase):
             self.assertEqual(orders.check_pin("192.168.50.9", 443, "aa" * 32, path), "same", "a changed certificate is not kept")
             self.assertEqual(orders.check_pin("192.168.50.9", 8443, "bb" * 32, path), "new", "each address and port has its own")
             path.write_text("not json", encoding="utf-8")
-            self.assertEqual(orders.check_pin("192.168.50.9", 443, "cc" * 32, path), "new", "a damaged file is started again")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "cc" * 32, path), "unavailable", "a damaged file trusts nothing")
+            self.assertEqual(path.read_text(encoding="utf-8"), "not json", "and is left as it is")
 
     def test_a_login_is_not_sent_to_an_https_device_whose_certificate_changed(self):
         from email.message import Message

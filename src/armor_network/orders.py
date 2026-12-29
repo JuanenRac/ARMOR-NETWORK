@@ -273,6 +273,13 @@ class PinChanged(URLError):
         self.shown = shown
 
 
+class PinUnavailable(URLError):
+    """The certificates seen could not be read or written, so this one cannot be compared: nothing was sent."""
+
+    def __init__(self) -> None:
+        super().__init__("the certificates seen cannot be read or written")
+
+
 class _PinnedConnection(HTTPSConnection):
     """An HTTPS connection that looks at the certificate in THIS connection, after the handshake and before a single header (the login) is sent."""
 
@@ -283,9 +290,10 @@ class _PinnedConnection(HTTPSConnection):
         super().connect()
         der = self.sock.getpeercert(True) if self.sock is not None else None
         shown = hashlib.sha256(der).hexdigest() if der else None
-        if shown is None or check_pin(self.pin_ip, self.pin_port, shown) == "changed":
+        verdict = "changed" if shown is None else check_pin(self.pin_ip, self.pin_port, shown)
+        if verdict in ("changed", "unavailable"):
             self.close()
-            raise PinChanged(shown)
+            raise PinUnavailable() if verdict == "unavailable" else PinChanged(shown)
 
 
 class _PinnedHandler(HTTPSHandler):
@@ -317,9 +325,25 @@ def _open(url: str, user: str | None, password: str | None, context: ssl.SSLCont
     return opener.open(Request(url, headers={"User-Agent": "armor-network", "Accept": "text/html,*/*"}), timeout=timeout)  # noqa: S310 - a private address, checked before
 
 
+_pin_directory: Path | None = None
+
+
+def set_pin_directory(directory: Path | None) -> None:
+    """Where the certificates seen are kept when ARMOR_NETWORK_PINS does not say: the data folder of the node, the one place a service is sure to be able to write."""
+    global _pin_directory
+    _pin_directory = directory
+
+
+def _home_pin_file() -> Path:
+    return Path.home() / ".armor-network" / "https-pins.json"
+
+
 def pin_file() -> Path:
-    """Where the certificates seen are kept (ARMOR_NETWORK_PINS, or ~/.armor-network/https-pins.json)."""
-    return Path(os.environ.get("ARMOR_NETWORK_PINS") or Path.home() / ".armor-network" / "https-pins.json")
+    """Where the certificates seen are kept: ARMOR_NETWORK_PINS, else https-pins.json in the data folder, else ~/.armor-network/https-pins.json."""
+    chosen = os.environ.get("ARMOR_NETWORK_PINS")
+    if chosen:
+        return Path(chosen)
+    return _pin_directory / "https-pins.json" if _pin_directory is not None else _home_pin_file()
 
 
 def certificate_fingerprint(ip: str, port: int, timeout: float) -> str | None:
@@ -335,35 +359,47 @@ def certificate_fingerprint(ip: str, port: int, timeout: float) -> str | None:
     return hashlib.sha256(der).hexdigest() if der else None
 
 
-def check_pin(ip: str, port: int, fingerprint: str, path: Path | None = None) -> str:
-    """Trust on first use: the first certificate seen from an address is kept ("new"); the same one later is "same"; another one is "changed" (a different device, or someone
-    in the path pretending to be it) and is NOT kept, so the person decides by removing the line."""
-    path = path or pin_file()
+def _read_pins(path: Path) -> dict:
+    """The pins of `path`; empty when there is no file yet. Raises OSError or ValueError when there is one that cannot be read or is not the list of pins."""
     try:
         pins = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(pins, dict):
-            pins = {}
+    except FileNotFoundError:
+        return {}
+    if not isinstance(pins, dict):
+        raise ValueError("not a list of certificates")
+    return pins
+
+
+def check_pin(ip: str, port: int, fingerprint: str, path: Path | None = None) -> str:
+    """Trust on first use: the first certificate seen from an address is kept ("new"); the same one later is "same"; another one is "changed" (a different device, or someone
+    in the path pretending to be it) and is NOT kept, so the person decides by removing the line. "unavailable" when the file cannot be read or written: nothing can be
+    compared or remembered, so nothing is trusted and a damaged file is left as it is."""
+    chosen = path or pin_file()
+    try:
+        pins = _read_pins(chosen)
+        if not pins and path is None and not chosen.exists() and chosen != _home_pin_file():
+            pins = _read_pins(_home_pin_file())   # certificates remembered before they moved to the data folder
     except (OSError, ValueError):
-        pins = {}
+        return "unavailable"
     key = f"{ip}:{port}"
     known = pins.get(key)
-    if known == fingerprint:
-        return "same"
-    if known:
+    if known and known != fingerprint:
         return "changed"
+    if known == fingerprint and chosen.exists():
+        return "same"
     pins[key] = fingerprint
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_name(path.name + ".tmp")
+        chosen.parent.mkdir(parents=True, exist_ok=True)
+        temporary = chosen.with_name(chosen.name + ".tmp")
         temporary.write_text(json.dumps(pins, indent=1, sort_keys=True), encoding="utf-8")
-        os.replace(temporary, path)
+        os.replace(temporary, chosen)
         try:
-            os.chmod(path, 0o600)
+            os.chmod(chosen, 0o600)
         except OSError:
             pass
     except OSError:
-        pass   # the pin could not be kept: the next look is "new" again, nothing is lost
-    return "new"
+        return "unavailable"
+    return "same" if known else "new"
 
 
 def _inspect_one(ip: str, port: int, user: str | None, password: str | None, timeout: float) -> dict | None:
@@ -416,6 +452,8 @@ def _inspect_one(ip: str, port: int, user: str | None, password: str | None, tim
                 login = "refused" if error.code == 401 else f"refused (HTTP {error.code})"
             except PinChanged as error:
                 login = f"not sent: the HTTPS certificate of this device is not the one seen the first time ({error}); remove its line from {pin_file()} if the change is expected"
+            except PinUnavailable:
+                login = f"not sent: the file of the certificates seen cannot be read or written ({pin_file()}); fix or remove it"
             except (OSError, http.client.HTTPException) as error:
                 login = f"not tried: {error}"[:80]
         if realm:

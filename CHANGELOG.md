@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The certificate of each camera is remembered on a real installation:** it is kept in the data folder of the node (`https-pins.json`), and when it cannot be read or written the login is not sent and the answer says why. A damaged file is left as it is.
+
 - **Sample data:** the tests and examples use invented names and addresses.
 - **Sample data:** the demonstration and the examples use invented addresses, hardware addresses and device names, and the demonstration no longer reads the name of the computer it runs on.
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
