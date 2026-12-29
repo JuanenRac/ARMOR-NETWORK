@@ -23,8 +23,8 @@ def answer(names, pad=0):
 
 class Routes(unittest.TestCase):
     def test_a_line_that_is_not_the_default_route_is_left_out(self):
-        text = "10.0.0.0/24 dev eth0 proto kernel\ndefault via 192.168.0.1 dev eth0 metric 50"
-        self.assertEqual(parsers.parse_ip_route(text), ("192.168.0.1", "eth0"))
+        text = "10.0.0.0/24 dev eth0 proto kernel\ndefault via 192.168.50.1 dev eth0 metric 50"
+        self.assertEqual(parsers.parse_ip_route(text), ("192.168.50.1", "eth0"))
         self.assertIsNone(parsers.parse_ip_route("10.0.0.0/24 dev eth0"))
         self.assertIsNone(parsers.parse_ip_route("default scope link"))
 

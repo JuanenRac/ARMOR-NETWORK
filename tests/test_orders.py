@@ -133,8 +133,8 @@ class PublicInfoTests(unittest.TestCase):
 
 class OrderTests(unittest.TestCase):
     def test_only_well_formed_orders_are_taken_and_at_most_four(self):
-        body = {"commands": [{"id": "c01", "type": "ping", "ip": "192.168.0.50", "device_id": "aa:bb:cc:00:00:01"}, {"id": "Bad Id", "type": "ping"},
-                             {"id": "c03", "type": "http", "ip": "192.168.0.50", "port": 70000}, {"id": "c04", "type": "wake", "mac": "AA:BB:CC:00:00:01"},
+        body = {"commands": [{"id": "c01", "type": "ping", "ip": "192.168.50.50", "device_id": "aa:bb:cc:00:00:01"}, {"id": "Bad Id", "type": "ping"},
+                             {"id": "c03", "type": "http", "ip": "192.168.50.50", "port": 70000}, {"id": "c04", "type": "wake", "mac": "AA:BB:CC:00:00:01"},
                              {"id": "c05", "type": "scan_now"}, {"id": "c06", "type": "scan_now"}]}
         taken = orders.parse_orders(body)
         self.assertEqual([order.id for order in taken], ["c01", "c03", "c04"], "only the first four are looked at, and of those the well-formed ones are kept")
@@ -154,11 +154,11 @@ class OrderTests(unittest.TestCase):
 
     def test_an_order_may_only_be_about_a_private_address_of_the_watched_network(self):
         import ipaddress
-        network = ipaddress.ip_network("192.168.0.0/24")
-        self.assertTrue(orders.target_allowed("192.168.0.50", network, set(), "192.168.0.10"))
-        for ip in ("8.8.8.8", "192.168.1.5", "192.168.0.10", "192.168.0.99", "10.0.0.1", "not an address", None, ""):
+        network = ipaddress.ip_network("192.168.50.0/24")
+        self.assertTrue(orders.target_allowed("192.168.50.50", network, set(), "192.168.50.10"))
+        for ip in ("8.8.8.8", "192.168.1.5", "192.168.50.10", "192.168.50.99", "10.0.0.1", "not an address", None, ""):
             with self.subTest(ip):
-                self.assertFalse(orders.target_allowed(ip, network, {"192.168.0.99"}, "192.168.0.10"))
+                self.assertFalse(orders.target_allowed(ip, network, {"192.168.50.99"}, "192.168.50.10"))
 
     def test_a_ping_a_traceroute_the_ports_and_the_page_of_a_device(self):
         _agent, io, _clock, _first = run_agent()
@@ -186,8 +186,8 @@ class OrderTests(unittest.TestCase):
         self.assertIn("no MAC", results["o3"]["output"])
 
     def test_a_wake_up_goes_to_the_broadcast_of_the_network_and_nowhere_else(self):
-        _agent, io, _clock, message = run_agent(orders.Order("w1", "wake", mac="aa:bb:cc:00:00:01", ip="192.168.0.50"))
-        self.assertEqual(io.woken, [("aa:bb:cc:00:00:01", "192.168.0.255")])
+        _agent, io, _clock, message = run_agent(orders.Order("w1", "wake", mac="aa:bb:cc:00:00:01", ip="192.168.50.50"))
+        self.assertEqual(io.woken, [("aa:bb:cc:00:00:01", "192.168.50.255")])
         self.assertTrue(message["results"][0]["ok"])
         _agent, io, _clock, refused = run_agent(orders.Order("w2", "wake", mac="aa:bb:cc:00:00:01", ip="8.8.8.8"))
         self.assertEqual(io.woken, [])
@@ -224,7 +224,7 @@ class OrderTests(unittest.TestCase):
         agent.step()
         for batch in range(6):
             clock.now = io._t0 + 10_000 * (batch + 1)
-            agent.submit([orders.Order(f"t{batch}{i}", "traceroute", ip="192.168.0.50") for i in range(4)])
+            agent.submit([orders.Order(f"t{batch}{i}", "traceroute", ip="192.168.50.50") for i in range(4)])
             message = agent.step()
         self.assertEqual(len(message["results"]), 16)
         self.assertTrue(all(len(r["output"]) <= 2000 for r in message["results"]))
@@ -251,8 +251,8 @@ class DeliveryTests(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_address[1]}"
         try:
-            AnswerHandler.reply = json.dumps({"accepted": True, "commands": [{"id": "c9", "type": "ping", "ip": "192.168.0.50", "device_id": "aa:bb:cc:00:00:01"}]}).encode()
-            self.assertEqual([(o.id, o.type, o.ip) for o in deliver(base, "tok", {"kind": "network"})], [("c9", "ping", "192.168.0.50")])
+            AnswerHandler.reply = json.dumps({"accepted": True, "commands": [{"id": "c9", "type": "ping", "ip": "192.168.50.50", "device_id": "aa:bb:cc:00:00:01"}]}).encode()
+            self.assertEqual([(o.id, o.type, o.ip) for o in deliver(base, "tok", {"kind": "network"})], [("c9", "ping", "192.168.50.50")])
             AnswerHandler.reply = b'{"accepted":true}'
             self.assertEqual(deliver(base, "tok", {}), [])
             AnswerHandler.reply = b"not json"
@@ -335,13 +335,13 @@ class InspectTests(unittest.TestCase):
     def test_the_certificate_seen_first_is_kept_and_another_one_is_not_trusted(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "pins.json"
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "aa" * 32, path), "new")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "aa" * 32, path), "same")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "bb" * 32, path), "changed")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "aa" * 32, path), "same", "a changed certificate is not kept")
-            self.assertEqual(orders.check_pin("192.168.0.9", 8443, "bb" * 32, path), "new", "each address and port has its own")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "aa" * 32, path), "new")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "aa" * 32, path), "same")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "bb" * 32, path), "changed")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "aa" * 32, path), "same", "a changed certificate is not kept")
+            self.assertEqual(orders.check_pin("192.168.50.9", 8443, "bb" * 32, path), "new", "each address and port has its own")
             path.write_text("not json", encoding="utf-8")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "cc" * 32, path), "new", "a damaged file is started again")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "cc" * 32, path), "new", "a damaged file is started again")
 
     def test_a_login_is_not_sent_to_an_https_device_whose_certificate_changed(self):
         from email.message import Message
@@ -374,10 +374,10 @@ class InspectTests(unittest.TestCase):
             return Page()
 
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"ARMOR_NETWORK_PINS": str(Path(folder) / "pins.json")}), mock.patch.object(orders, "_open", fake_open):
-            first = orders.inspect_web("192.168.0.9", 443, "admin", "s3cret")
+            first = orders.inspect_web("192.168.50.9", 443, "admin", "s3cret")
             self.assertIn("login: accepted", first["output"])
             changed.append(True)
-            second = orders.inspect_web("192.168.0.9", 443, "admin", "s3cret")
+            second = orders.inspect_web("192.168.50.9", 443, "admin", "s3cret")
             self.assertFalse(second["ok"])
             self.assertIn("login: not sent", second["output"])
             self.assertNotIn("s3cret", second["output"])
@@ -385,10 +385,10 @@ class InspectTests(unittest.TestCase):
 
     def test_a_login_is_never_opened_over_plain_http_across_the_network(self):
         from armor_network import publisher
-        self.assertTrue(publisher.login_may_travel("https://192.168.0.180:18080"))
+        self.assertTrue(publisher.login_may_travel("https://192.168.50.180:18080"))
         self.assertTrue(publisher.login_may_travel("http://127.0.0.1:18080"))
-        self.assertFalse(publisher.login_may_travel("http://192.168.0.180:18080"))
-        body = {"commands": [{"id": "a1", "type": "inspect", "ip": "192.168.0.9", "auth": {"user": "admin", "password": "x"}, "auth_sealed": "AAAA"}]}
+        self.assertFalse(publisher.login_may_travel("http://192.168.50.180:18080"))
+        body = {"commands": [{"id": "a1", "type": "inspect", "ip": "192.168.50.9", "auth": {"user": "admin", "password": "x"}, "auth_sealed": "AAAA"}]}
         order = orders.parse_orders(body, "tok", allow_login=False)[0]
         self.assertTrue(order.login_withheld)
         self.assertIsNone(order.user)
@@ -397,18 +397,18 @@ class InspectTests(unittest.TestCase):
         agent, io, clock, first = run_agent()
         calls = []
         io.inspect_web = lambda ip, port, user, password: calls.append((user, password)) or {"ok": True, "output": "looked"}
-        io.arp_table = lambda: {"192.168.0.50": "aa:aa:aa:aa:aa:aa"}
-        order = orders.Order("w1", "inspect", ip="192.168.0.50", mac="bb:bb:bb:bb:bb:bb", user="admin", password="p")
+        io.arp_table = lambda: {"192.168.50.50": "aa:aa:aa:aa:aa:aa"}
+        order = orders.Order("w1", "inspect", ip="192.168.50.50", mac="bb:bb:bb:bb:bb:bb", user="admin", password="p")
         agent.submit([order]); agent.step()
         self.assertEqual(calls[-1], (None, None))
-        good = orders.Order("w2", "inspect", ip="192.168.0.50", mac="aa:aa:aa:aa:aa:aa", user="admin", password="p")
+        good = orders.Order("w2", "inspect", ip="192.168.50.50", mac="aa:aa:aa:aa:aa:aa", user="admin", password="p")
         agent.submit([good]); agent.step()
         self.assertEqual(calls[-1], ("admin", "p"))
 
     def test_a_route_without_a_gateway_and_the_lowest_metric(self):
         from armor_network import parsers
         self.assertEqual(parsers.parse_ip_route("default dev wwan0 scope link"), (None, "wwan0"))
-        self.assertEqual(parsers.parse_ip_route("default via 10.0.0.1 dev eth0 metric 600" + chr(10) + "default via 192.168.0.1 dev wlan0 metric 100"), ("192.168.0.1", "wlan0"))
+        self.assertEqual(parsers.parse_ip_route("default via 10.0.0.1 dev eth0 metric 600" + chr(10) + "default via 192.168.50.1 dev wlan0 metric 100"), ("192.168.50.1", "wlan0"))
 
     def test_vendors_are_matched_by_whole_words(self):
         from armor_network.services import guess_kind
@@ -418,7 +418,7 @@ class InspectTests(unittest.TestCase):
 
     def test_an_order_that_was_already_done_is_not_done_twice(self):
         agent, io, clock, first = run_agent()
-        order = orders.Order("dup1", "ping", ip="192.168.0.50") if hasattr(orders, "Order") else None
+        order = orders.Order("dup1", "ping", ip="192.168.50.50") if hasattr(orders, "Order") else None
         if order is None:
             self.skipTest("the order type has another name")
         agent.submit([order]); agent.step()
@@ -432,9 +432,9 @@ class InspectTests(unittest.TestCase):
 
     def test_the_login_travels_only_in_an_inspect_order_and_stays_out_of_every_printout(self):
         parsed = orders.parse_orders({"commands": [
-            {"id": "i1", "type": "inspect", "ip": "192.168.0.50", "auth": {"user": "admin", "password": "hunter2"}},
-            {"id": "p1", "type": "ping", "ip": "192.168.0.50", "auth": {"user": "admin", "password": "hunter2"}},
-            {"id": "i2", "type": "inspect", "ip": "192.168.0.51", "auth": {"user": "", "password": "x"}}]})
+            {"id": "i1", "type": "inspect", "ip": "192.168.50.50", "auth": {"user": "admin", "password": "hunter2"}},
+            {"id": "p1", "type": "ping", "ip": "192.168.50.50", "auth": {"user": "admin", "password": "hunter2"}},
+            {"id": "i2", "type": "inspect", "ip": "192.168.50.51", "auth": {"user": "", "password": "x"}}]})
         self.assertEqual((parsed[0].user, parsed[0].password), ("admin", "hunter2"))
         self.assertEqual((parsed[1].user, parsed[1].password), (None, None))
         self.assertEqual((parsed[2].user, parsed[2].password), (None, None))

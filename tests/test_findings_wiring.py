@@ -84,10 +84,10 @@ class RogueDhcp(unittest.TestCase):
 
     def test_the_router_is_not_a_rogue_server_and_another_one_is_told_once(self):
         agent, io, clock = make(rogue_dhcp=True, rogue_dhcp_every_s=10)
-        io.dhcp_servers = [{"server": "192.168.0.1", "offered": "192.168.0.50"}, {"server": "192.168.0.99", "offered": "10.0.0.5"}]
+        io.dhcp_servers = [{"server": "192.168.50.1", "offered": "192.168.50.50"}, {"server": "192.168.50.99", "offered": "10.0.0.5"}]
         events, messages = run(agent, io, clock, turns=6)
         rogue = [e for e in events if e["kind"] == "rogue_dhcp"]
-        self.assertEqual([e["server"] for e in rogue], ["192.168.0.99"])
+        self.assertEqual([e["server"] for e in rogue], ["192.168.50.99"])
         self.assertEqual(rogue[0]["recommendation"], "find_the_dhcp_server")
         self.assertNotIn("device_id", rogue[0])
         if validate_network_message is not None:
@@ -95,8 +95,8 @@ class RogueDhcp(unittest.TestCase):
                 validate_network_message(f"armor/network/{message['node_id']}/state", message)
 
     def test_a_server_the_person_named_belongs(self):
-        agent, io, clock = make(rogue_dhcp=True, rogue_dhcp_every_s=10, dhcp_allowed={"192.168.0.99"})
-        io.dhcp_servers = [{"server": "192.168.0.99", "offered": "192.168.0.50"}]
+        agent, io, clock = make(rogue_dhcp=True, rogue_dhcp_every_s=10, dhcp_allowed={"192.168.50.99"})
+        io.dhcp_servers = [{"server": "192.168.50.99", "offered": "192.168.50.50"}]
         events, _ = run(agent, io, clock, turns=4)
         self.assertEqual([e for e in events if e["kind"] == "rogue_dhcp"], [])
 
@@ -126,10 +126,10 @@ class RouterCounters(unittest.TestCase):
         self.assertIn("rx_bps", messages[-1]["interface"], "the system counters are still there")
 
 
-def offer_packet(xid, server="192.168.0.99"):
+def offer_packet(xid, server="192.168.50.99"):
     def ip(text):
         return bytes(int(part) for part in text.split("."))
-    header = struct.pack("!BBBBIHH4s4s4s4s16s64s128s", 2, 1, 6, 0, xid, 0, 0x8000, b"\0" * 4, ip("192.168.0.50"), b"\0" * 4, b"\0" * 4, bytes(6) + b"\0" * 10, b"\0" * 64, b"\0" * 128)
+    header = struct.pack("!BBBBIHH4s4s4s4s16s64s128s", 2, 1, 6, 0, xid, 0, 0x8000, b"\0" * 4, ip("192.168.50.50"), b"\0" * 4, b"\0" * 4, bytes(6) + b"\0" * 10, b"\0" * 64, b"\0" * 128)
     return header + rogue_dhcp.MAGIC_COOKIE + bytes([53, 1, 2, 54, 4]) + ip(server) + bytes([255])
 
 
@@ -156,7 +156,7 @@ class FakeDhcpSocket:
 
     def recvfrom(self, size):
         if self.servers:
-            return offer_packet(self._xid, self.servers.pop(0)), ("192.168.0.99", 67)
+            return offer_packet(self._xid, self.servers.pop(0)), ("192.168.50.99", 67)
         raise socket.timeout()
 
     def close(self):
@@ -166,14 +166,14 @@ class FakeDhcpSocket:
 class SystemDhcp(unittest.TestCase):
     def io(self):
         io = SystemIO()
-        io.interface = lambda: {"name": "eth0", "ip": "192.168.0.10", "cidr": "192.168.0.0/24", "gateway": "192.168.0.1", "mac": "c0:35:32:d6:35:77"}
+        io.interface = lambda: {"name": "eth0", "ip": "192.168.50.10", "cidr": "192.168.50.0/24", "gateway": "192.168.50.1", "mac": "c0:35:32:00:00:10"}
         return io
 
     def test_one_question_on_the_broadcast_address_and_the_offers_read(self):
-        fake = FakeDhcpSocket(["192.168.0.99", "8.8.8.8"])
+        fake = FakeDhcpSocket(["192.168.50.99", "8.8.8.8"])
         with mock.patch.object(system_io.socket, "socket", return_value=fake):
             offers = self.io().dhcp_offers(listen_s=0.2)
-        self.assertEqual([o["server"] for o in offers], ["192.168.0.99"], "an offer from a public address is not believed")
+        self.assertEqual([o["server"] for o in offers], ["192.168.50.99"], "an offer from a public address is not believed")
         self.assertEqual(len(fake.sent), 1)
         self.assertEqual(fake.sent[0][1], ("255.255.255.255", 67))
         self.assertEqual(fake.sent[0][0][0], 1, "a DISCOVER, never a REQUEST")
@@ -194,15 +194,15 @@ class SystemDhcp(unittest.TestCase):
         fake = FakeDhcpSocket([])
         with mock.patch.object(system_io.socket, "socket", return_value=fake), mock.patch.object(system_io, "WINDOWS", True):
             self.io().dhcp_offers(listen_s=0.1)
-        self.assertEqual(fake.bound, ("192.168.0.10", 68))
+        self.assertEqual(fake.bound, ("192.168.50.10", 68))
 
     def test_the_address_given_wins_and_a_public_one_asks_nothing(self):
         fake = FakeDhcpSocket([])
-        io = SystemIO(dhcp_local="192.168.0.77")
+        io = SystemIO(dhcp_local="192.168.50.77")
         io.interface = self.io().interface
         with mock.patch.object(system_io.socket, "socket", return_value=fake), mock.patch.object(system_io, "WINDOWS", True):
             io.dhcp_offers(listen_s=0.1)
-        self.assertEqual(fake.bound, ("192.168.0.77", 68))
+        self.assertEqual(fake.bound, ("192.168.50.77", 68))
         io = SystemIO(dhcp_local="8.8.8.8")
         io.interface = self.io().interface
         with mock.patch.object(system_io.socket, "socket", side_effect=AssertionError("no socket")):
@@ -223,7 +223,7 @@ class SystemDhcp(unittest.TestCase):
 
     def test_an_interface_with_no_mac_asks_nothing(self):
         io = self.io()
-        io.interface = lambda: {"name": "eth0", "ip": "192.168.0.10", "cidr": "192.168.0.0/24"}
+        io.interface = lambda: {"name": "eth0", "ip": "192.168.50.10", "cidr": "192.168.50.0/24"}
         with mock.patch.object(system_io.socket, "socket", side_effect=AssertionError("no socket")):
             self.assertEqual(io.dhcp_offers(), [])
 
@@ -235,7 +235,7 @@ DESCRIPTION = ("<root><device><serviceList><service><serviceType>urn:schemas-upn
 class SystemIgd(unittest.TestCase):
     def test_the_totals_of_the_router_from_its_description(self):
         io = SystemIO()
-        io._locations["192.168.0.1"] = "http://192.168.0.1:5000/rootDesc.xml"
+        io._locations["192.168.50.1"] = "http://192.168.50.1:5000/rootDesc.xml"
         asked = []
 
         class Response:
@@ -256,12 +256,12 @@ class SystemIgd(unittest.TestCase):
             name = "NewTotalBytesReceived" if "Received" in request.get_header("Soapaction") else "NewTotalBytesSent"
             return Response(f"<r><{name}>{1234 if name.endswith('Received') else 99}</{name}></r>")
         with mock.patch.object(system_io, "_open", return_value=Response(DESCRIPTION)), mock.patch.object(system_io, "urlopen", urlopen):
-            self.assertEqual(io.igd_totals("192.168.0.1"), (1234, 99))
+            self.assertEqual(io.igd_totals("192.168.50.1"), (1234, 99))
         self.assertEqual(len(asked), 2, "only the two read-only questions")
 
     def test_a_router_that_never_announced_itself_is_not_asked(self):
         with mock.patch.object(system_io, "_open", side_effect=AssertionError("no request")):
-            self.assertIsNone(SystemIO().igd_totals("192.168.0.1"))
+            self.assertIsNone(SystemIO().igd_totals("192.168.50.1"))
 
 
 if __name__ == "__main__":

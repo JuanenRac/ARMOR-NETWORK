@@ -134,16 +134,16 @@ class WakePacketTests(unittest.TestCase):
     def test_it_is_broadcast_once_to_the_discard_port_of_the_given_address(self):
         with mock.patch.object(orders.socket, "socket") as make:
             sock = make.return_value.__enter__.return_value
-            orders.send_magic_packet("aa:bb:cc:00:11:22", "192.168.0.255")
+            orders.send_magic_packet("aa:bb:cc:00:11:22", "192.168.50.255")
         sock.sendto.assert_called_once()
         data, address = sock.sendto.call_args.args
-        self.assertEqual((len(data), address), (102, ("192.168.0.255", 9)))
+        self.assertEqual((len(data), address), (102, ("192.168.50.255", 9)))
         sock.setsockopt.assert_called_once_with(orders.socket.SOL_SOCKET, orders.socket.SO_BROADCAST, 1)
 
     def test_a_bad_mac_sends_nothing(self):
         with mock.patch.object(orders.socket, "socket") as make:
             with self.assertRaises(ValueError):
-                orders.send_magic_packet("nonsense", "192.168.0.255")
+                orders.send_magic_packet("nonsense", "192.168.50.255")
         make.assert_not_called()
 
 
@@ -190,7 +190,7 @@ class FrontPageTests(unittest.TestCase):
 
     def test_the_redirect_handler_decides_by_the_private_ranges(self):
         handler = orders._PrivateRedirects()
-        request = mock.Mock(full_url="http://192.168.0.5/", get_method=lambda: "GET", headers={}, origin_req_host="192.168.0.5", unverifiable=False, data=None)
+        request = mock.Mock(full_url="http://192.168.50.5/", get_method=lambda: "GET", headers={}, origin_req_host="192.168.50.5", unverifiable=False, data=None)
         for target in ("http://8.8.8.8/x", "http://example.org/", "http:///nowhere", "http://172.32.0.1/"):
             with self.assertRaises(URLError, msg=target):
                 handler.redirect_request(request, mock.Mock(), 302, "Found", {}, target)
@@ -200,18 +200,18 @@ class PinFileTests(unittest.TestCase):
     def test_the_first_certificate_is_kept_the_same_one_is_the_same_and_another_one_is_changed(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "pins" / "https-pins.json"
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "a" * 64, path), "new")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "a" * 64, path), "same")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "b" * 64, path), "changed")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "a" * 64, path), "same")             # a changed certificate did not replace the kept one
-            self.assertEqual(orders.check_pin("192.168.0.9", 8443, "b" * 64, path), "new")            # the port is part of the identity
-            self.assertEqual(orders.check_pin("192.168.0.10", 443, "b" * 64, path), "new")
-            self.assertEqual(sorted(json.loads(path.read_text(encoding="utf-8"))), ["192.168.0.10:443", "192.168.0.9:443", "192.168.0.9:8443"])
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "new")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "same")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "b" * 64, path), "changed")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "same")             # a changed certificate did not replace the kept one
+            self.assertEqual(orders.check_pin("192.168.50.9", 8443, "b" * 64, path), "new")            # the port is part of the identity
+            self.assertEqual(orders.check_pin("192.168.50.10", 443, "b" * 64, path), "new")
+            self.assertEqual(sorted(json.loads(path.read_text(encoding="utf-8"))), ["192.168.50.10:443", "192.168.50.9:443", "192.168.50.9:8443"])
 
     def test_the_file_is_private_and_leaves_no_temporary_file(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "pins.json"
-            orders.check_pin("192.168.0.9", 443, "a" * 64, path)
+            orders.check_pin("192.168.50.9", 443, "a" * 64, path)
             if os.name != "nt":
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             self.assertEqual([item.name for item in Path(folder).iterdir()], ["pins.json"])
@@ -221,13 +221,13 @@ class PinFileTests(unittest.TestCase):
             path = Path(folder) / "pins.json"
             for text in ("{broken", "[1, 2]", '"text"', ""):
                 path.write_text(text, encoding="utf-8")
-                self.assertEqual(orders.check_pin("192.168.0.9", 443, "a" * 64, path), "new", text)
+                self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, path), "new", text)
 
     def test_a_file_that_cannot_be_written_still_gives_an_answer(self):
         with tempfile.TemporaryDirectory() as folder:
             blocker = Path(folder) / "file"
             blocker.write_text("x", encoding="utf-8")
-            self.assertEqual(orders.check_pin("192.168.0.9", 443, "a" * 64, blocker / "pins.json"), "new")
+            self.assertEqual(orders.check_pin("192.168.50.9", 443, "a" * 64, blocker / "pins.json"), "new")
 
     def test_the_default_place_comes_from_the_environment(self):
         with mock.patch.dict(os.environ, {"ARMOR_NETWORK_PINS": "/somewhere/pins.json"}):
@@ -237,16 +237,16 @@ class PinFileTests(unittest.TestCase):
 
     def test_the_fingerprint_is_none_when_nothing_answers_and_a_hash_of_the_certificate_otherwise(self):
         with mock.patch.object(orders.socket, "create_connection", side_effect=OSError("refused")):
-            self.assertIsNone(orders.certificate_fingerprint("192.168.0.9", 443, 0.2))
+            self.assertIsNone(orders.certificate_fingerprint("192.168.50.9", 443, 0.2))
         tls = mock.MagicMock()
         tls.__enter__.return_value.getpeercert.return_value = b"der-bytes"
         context = mock.Mock()
         context.wrap_socket.return_value = tls
         with mock.patch.object(orders.socket, "create_connection"), mock.patch.object(orders.ssl, "create_default_context", return_value=context):
             import hashlib
-            self.assertEqual(orders.certificate_fingerprint("192.168.0.9", 443, 0.2), hashlib.sha256(b"der-bytes").hexdigest())
+            self.assertEqual(orders.certificate_fingerprint("192.168.50.9", 443, 0.2), hashlib.sha256(b"der-bytes").hexdigest())
             tls.__enter__.return_value.getpeercert.return_value = b""
-            self.assertIsNone(orders.certificate_fingerprint("192.168.0.9", 443, 0.2))
+            self.assertIsNone(orders.certificate_fingerprint("192.168.50.9", 443, 0.2))
 
 
 class CheckPublicUrlTests(unittest.TestCase):

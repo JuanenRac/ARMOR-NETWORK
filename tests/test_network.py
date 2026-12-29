@@ -52,29 +52,29 @@ class Clock:
 
 class GuardTests(unittest.TestCase):
     def test_only_the_private_networks_may_be_probed(self):
-        for ok in ("10.1.2.3", "172.16.0.9", "172.31.255.1", "192.168.0.1"):
+        for ok in ("10.1.2.3", "172.16.0.9", "172.31.255.1", "192.168.50.1"):
             self.assertTrue(ipnet.is_private_address(ok), ok)
         for bad in ("8.8.8.8", "1.1.1.1", "172.32.0.1", "169.254.1.1", "224.0.0.251", "127.0.0.1", "0.0.0.0", "255.255.255.255", "::1", "hello", ""):
             self.assertFalse(ipnet.is_private_address(bad), bad)
 
     def test_a_range_to_scan_is_private_and_small(self):
-        self.assertEqual(str(ipnet.check_scan_range("192.168.0.0/24")), "192.168.0.0/24")
-        self.assertEqual(len(ipnet.hosts_of("192.168.0.0/24")), 254)
+        self.assertEqual(str(ipnet.check_scan_range("192.168.50.0/24")), "192.168.50.0/24")
+        self.assertEqual(len(ipnet.hosts_of("192.168.50.0/24")), 254)
         self.assertEqual(len(ipnet.hosts_of("10.0.0.0/22")), 1022)
-        for bad in ("8.8.8.0/24", "0.0.0.0/0", "192.168.0.0/16", "10.0.0.0/8", "172.15.0.0/24", "192.168.0.1/32", "192.168.0.0/31", "fe80::/64", "nonsense", "192.168.0.0/33"):
+        for bad in ("8.8.8.0/24", "0.0.0.0/0", "192.168.0.0/16", "10.0.0.0/8", "172.15.0.0/24", "192.168.50.1/32", "192.168.50.0/31", "fe80::/64", "nonsense", "192.168.50.0/33"):
             with self.subTest(bad), self.assertRaises(ipnet.ScanRefused):
                 ipnet.check_scan_range(bad)
 
     def test_masks(self):
-        self.assertEqual(ipnet.network_of("192.168.0.10", "255.255.255.0"), "192.168.0.0/24")
+        self.assertEqual(ipnet.network_of("192.168.50.10", "255.255.255.0"), "192.168.50.0/24")
         self.assertEqual(ipnet.network_of("172.24.16.1", "255.255.240.0"), "172.24.16.0/20")
-        self.assertEqual(ipnet.network_of("192.168.0.10", "192.168.0.1"), "192.168.0.10/32" if False else ipnet.network_of("192.168.0.10", "192.168.0.1"))
+        self.assertEqual(ipnet.network_of("192.168.50.10", "192.168.50.1"), "192.168.50.10/32" if False else ipnet.network_of("192.168.50.10", "192.168.50.1"))
         self.assertTrue(ipnet.is_mask("255.255.255.0") and ipnet.is_mask("255.255.240.0") and ipnet.is_mask("255.255.255.255"))
-        self.assertFalse(ipnet.is_mask("192.168.0.1") or ipnet.is_mask("0.0.0.0") or ipnet.is_mask("255.0.255.0") or ipnet.is_mask("nope"))
-        self.assertEqual(ipnet.dashed("192.168.0.7"), "192-168-0-7")
+        self.assertFalse(ipnet.is_mask("192.168.50.1") or ipnet.is_mask("0.0.0.0") or ipnet.is_mask("255.0.255.0") or ipnet.is_mask("nope"))
+        self.assertEqual(ipnet.dashed("192.168.50.7"), "192-168-50-7")
 
     def test_the_real_machine_refuses_a_public_target(self):
-        real = SystemIO(cidr="192.168.0.0/24")
+        real = SystemIO(cidr="192.168.50.0/24")
         self.assertEqual(real.scan_ports("8.8.8.8", (53,)), {})
         self.assertIsNone(real.resolve("8.8.8.8"))
         self.assertEqual(real.ping_many(["8.8.8.8", "1.1.1.1"]), {})
@@ -104,18 +104,18 @@ class ManufacturerTests(unittest.TestCase):
         self.assertIsNone(oui.vendor("02:00:00:00:00:01"))               # a locally administered address has no maker
 
     def test_a_randomised_address_is_not_an_identity(self):
-        self.assertTrue(oui.is_randomized("96:b3:ed:0b:1c:18"))
-        self.assertFalse(oui.is_randomized("14:2e:5e:86:d9:62"))
-        self.assertIsNone(oui.vendor("96:b3:ed:0b:1c:18"))
+        self.assertTrue(oui.is_randomized("96:00:00:00:00:12"))
+        self.assertFalse(oui.is_randomized("14:2e:5e:00:00:01"))
+        self.assertIsNone(oui.vendor("96:00:00:00:00:12"))
         self.assertFalse(oui.is_unicast("01:00:5e:00:00:fb") or oui.is_unicast("ff:ff:ff:ff:ff:ff"))
 
 
 ARP_ES = """
-Interfaz: 192.168.0.10 --- 0xb
+Interfaz: 192.168.50.10 --- 0xb
   Dirección de Internet          Dirección física      Tipo
-  192.168.0.1           14-2e-5e-86-d9-62     dinámico
-  192.168.0.12          96-b3-ed-0b-1c-18     dinámico
-  192.168.0.255         ff-ff-ff-ff-ff-ff     estático
+  192.168.50.1           14-2e-5e-00-00-01     dinámico
+  192.168.50.12          96-00-00-00-00-12     dinámico
+  192.168.50.255         ff-ff-ff-ff-ff-ff     estático
   224.0.0.22            01-00-5e-00-00-16     estático
   239.255.255.250       01-00-5e-7f-ff-fa     estático
 
@@ -130,29 +130,29 @@ Interface: 10.0.0.5 --- 0x4
   10.0.0.9              00-00-00-00-00-00     dynamic
 """
 PROC_ARP = """IP address       HW type     Flags       HW address            Mask     Device
-192.168.0.1      0x1         0x2         14:2e:5e:86:d9:62     *        eth0
-192.168.0.50     0x1         0x0         00:00:00:00:00:00     *        eth0
-192.168.0.60     0x1         0x2         24:0a:c4:11:22:33     *        eth0
+192.168.50.1      0x1         0x2         14:2e:5e:00:00:01     *        eth0
+192.168.50.50     0x1         0x0         00:00:00:00:00:00     *        eth0
+192.168.50.60     0x1         0x2         24:0a:c4:11:22:33     *        eth0
 """
-IP_NEIGH = """192.168.0.1 dev eth0 lladdr 14:2e:5e:86:d9:62 REACHABLE
-192.168.0.77 dev eth0  FAILED
-192.168.0.78 dev eth0 lladdr 24:0a:c4:aa:bb:cc STALE
+IP_NEIGH = """192.168.50.1 dev eth0 lladdr 14:2e:5e:00:00:01 REACHABLE
+192.168.50.77 dev eth0  FAILED
+192.168.50.78 dev eth0 lladdr 24:0a:c4:aa:bb:cc STALE
 """
 
 
 class NeighbourTests(unittest.TestCase):
     def test_windows_in_spanish_and_in_english(self):
         spanish = neighbors.parse_arp_windows(ARP_ES)
-        self.assertEqual(spanish, {"192.168.0.1": "14:2e:5e:86:d9:62", "192.168.0.12": "96:b3:ed:0b:1c:18", "172.24.26.61": "00:15:5d:0e:f6:1f"})   # no broadcast, multicast or public
+        self.assertEqual(spanish, {"192.168.50.1": "14:2e:5e:00:00:01", "192.168.50.12": "96:00:00:00:00:12", "172.24.26.61": "00:15:5d:0e:f6:1f"})   # no broadcast, multicast or public
         self.assertEqual(neighbors.parse_arp_windows(ARP_EN), {"10.0.0.1": "aa:bb:cc:00:11:22"})
 
     def test_linux(self):
-        self.assertEqual(neighbors.parse_proc_net_arp(PROC_ARP), {"192.168.0.1": "14:2e:5e:86:d9:62", "192.168.0.60": "24:0a:c4:11:22:33"})
-        self.assertEqual(neighbors.parse_ip_neigh(IP_NEIGH), {"192.168.0.1": "14:2e:5e:86:d9:62", "192.168.0.78": "24:0a:c4:aa:bb:cc"})
+        self.assertEqual(neighbors.parse_proc_net_arp(PROC_ARP), {"192.168.50.1": "14:2e:5e:00:00:01", "192.168.50.60": "24:0a:c4:11:22:33"})
+        self.assertEqual(neighbors.parse_ip_neigh(IP_NEIGH), {"192.168.50.1": "14:2e:5e:00:00:01", "192.168.50.78": "24:0a:c4:aa:bb:cc"})
 
     def test_only_the_watched_network(self):
         table = neighbors.parse_arp_windows(ARP_ES)
-        self.assertEqual(set(neighbors.in_network(table, "192.168.0.0/24")), {"192.168.0.1", "192.168.0.12"})
+        self.assertEqual(set(neighbors.in_network(table, "192.168.50.0/24")), {"192.168.50.1", "192.168.50.12"})
 
 
 IPCONFIG_ES = """
@@ -169,18 +169,18 @@ Adaptador de Ethernet vEthernet (WSL (Hyper-V firewall)):
 
 Adaptador de LAN inalámbrica Wi-Fi:
 
-   Dirección física. . . . . . . . . . . . . : C0-35-32-D6-35-77
-   Dirección IPv4. . . . . . . . . . . . . . : 192.168.0.10(Preferido)
+   Dirección física. . . . . . . . . . . . . : C0-35-32-00-00-10
+   Dirección IPv4. . . . . . . . . . . . . . : 192.168.50.10(Preferido)
    Máscara de subred . . . . . . . . . . . . : 255.255.255.0
    Concesión obtenida. . . . . . . . . . . . : domingo, 27 de septiembre de 2026 0:01:00
-   Puerta de enlace predeterminada . . . . . : 192.168.0.1
-   Servidor DHCP . . . . . . . . . . . . . . : 192.168.0.1
-   Servidores DNS. . . . . . . . . . . . . . : 192.168.0.1
+   Puerta de enlace predeterminada . . . . . : 192.168.50.1
+   Servidor DHCP . . . . . . . . . . . . . . : 192.168.50.1
+   Servidores DNS. . . . . . . . . . . . . . : 192.168.50.1
 """
 ROUTE_PRINT = """===========================================================================
 Rutas activas:
 Destino de red        Máscara de red  Puerta de enlace    Interfaz  Métrica
-          0.0.0.0          0.0.0.0      192.168.0.1     192.168.0.10     50
+          0.0.0.0          0.0.0.0      192.168.50.1     192.168.50.10     50
           0.0.0.0          0.0.0.0      10.9.8.1        10.9.8.7        600
         127.0.0.0        255.0.0.0         En vínculo         127.0.0.1    331
 """
@@ -190,22 +190,22 @@ class ParserTests(unittest.TestCase):
     def test_ipconfig_in_spanish(self):
         adapters = parsers.parse_ipconfig(IPCONFIG_ES)
         wifi = next(a for a in adapters if "Wi-Fi" in a.name)
-        self.assertEqual((wifi.ips, wifi.masks, wifi.mac, wifi.gateway), (["192.168.0.10"], {"192.168.0.10": "255.255.255.0"}, "c0:35:32:d6:35:77", "192.168.0.1"))
+        self.assertEqual((wifi.ips, wifi.masks, wifi.mac, wifi.gateway), (["192.168.50.10"], {"192.168.50.10": "255.255.255.0"}, "c0:35:32:00:00:10", "192.168.50.1"))
         wsl = next(a for a in adapters if "WSL" in a.name)
         self.assertEqual((wsl.ips, wsl.masks["172.24.16.1"], wsl.gateway), (["172.24.16.1"], "255.255.240.0", None))
 
     def test_the_default_route_with_the_lowest_metric(self):
-        self.assertEqual(parsers.parse_route_windows(ROUTE_PRINT), ("192.168.0.1", "192.168.0.10"))
+        self.assertEqual(parsers.parse_route_windows(ROUTE_PRINT), ("192.168.50.1", "192.168.50.10"))
         self.assertIsNone(parsers.parse_route_windows("nothing"))
-        self.assertEqual(parsers.parse_ip_route("default via 192.168.0.1 dev eth0 proto dhcp src 192.168.0.5 metric 100"), ("192.168.0.1", "eth0"))
-        self.assertEqual(parsers.parse_ip_addr("2: eth0    inet 192.168.0.5/24 brd 192.168.0.255 scope global eth0"), [("eth0", "192.168.0.5/24")])
+        self.assertEqual(parsers.parse_ip_route("default via 192.168.50.1 dev eth0 proto dhcp src 192.168.50.5 metric 100"), ("192.168.50.1", "eth0"))
+        self.assertEqual(parsers.parse_ip_addr("2: eth0    inet 192.168.50.5/24 brd 192.168.50.255 scope global eth0"), [("eth0", "192.168.50.5/24")])
 
     def test_ping_in_several_languages(self):
-        self.assertEqual(parsers.parse_ping("Respuesta desde 192.168.0.1: bytes=32 tiempo=10ms TTL=64"), (10.0, 64))
-        self.assertEqual(parsers.parse_ping("Reply from 192.168.0.1: bytes=32 time<1ms TTL=128"), (0.5, 128))
-        self.assertEqual(parsers.parse_ping("64 bytes from 192.168.0.1: icmp_seq=1 ttl=63 time=0.412 ms"), (0.412, 63))
-        self.assertEqual(parsers.parse_ping("Antwort von 192.168.0.1: Bytes=32 Zeit=3ms TTL=64"), (3.0, 64))
-        self.assertIsNone(parsers.parse_ping("192.168.0.1 からの応答: バイト数 =32 時間 =3ms TTL=64"))       # a language it does not know is "no reply", never a wrong number
+        self.assertEqual(parsers.parse_ping("Respuesta desde 192.168.50.1: bytes=32 tiempo=10ms TTL=64"), (10.0, 64))
+        self.assertEqual(parsers.parse_ping("Reply from 192.168.50.1: bytes=32 time<1ms TTL=128"), (0.5, 128))
+        self.assertEqual(parsers.parse_ping("64 bytes from 192.168.50.1: icmp_seq=1 ttl=63 time=0.412 ms"), (0.412, 63))
+        self.assertEqual(parsers.parse_ping("Antwort von 192.168.50.1: Bytes=32 Zeit=3ms TTL=64"), (3.0, 64))
+        self.assertIsNone(parsers.parse_ping("192.168.50.1 からの応答: バイト数 =32 時間 =3ms TTL=64"))       # a language it does not know is "no reply", never a wrong number
         for silent in ("Tiempo de espera agotado para esta solicitud.", "Request timed out.", "Destination host unreachable.", ""):
             self.assertIsNone(parsers.parse_ping(silent))
 
@@ -231,9 +231,9 @@ class ParserTests(unittest.TestCase):
             self.assertIsNone(parsers.parse_nbstat(bad))
 
     def test_ssdp_and_upnp(self):
-        reply = b"HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nLOCATION: http://192.168.0.50:8008/ssdp/device-desc.xml\r\nSERVER: Linux UPnP/1.0\r\n\r\n"
+        reply = b"HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nLOCATION: http://192.168.50.50:8008/ssdp/device-desc.xml\r\nSERVER: Linux UPnP/1.0\r\n\r\n"
         headers = parsers.parse_ssdp_response(reply)
-        self.assertEqual((headers["ST"], headers["LOCATION"]), ("urn:schemas-upnp-org:device:MediaRenderer:1", "http://192.168.0.50:8008/ssdp/device-desc.xml"))
+        self.assertEqual((headers["ST"], headers["LOCATION"]), ("urn:schemas-upnp-org:device:MediaRenderer:1", "http://192.168.50.50:8008/ssdp/device-desc.xml"))
         self.assertEqual(parsers.parse_ssdp_response(b"garbage"), {})
         self.assertEqual(parsers.ssdp_service("urn:schemas-upnp-org:device:MediaRenderer:1"), "MediaRenderer")
         self.assertIsNone(parsers.ssdp_service("upnp:rootdevice"))
@@ -329,18 +329,18 @@ def obs(ip, mac=None, ports=None, **kw):
 
 
 class InventoryTests(unittest.TestCase):
-    ROUTER = ("192.168.0.1", "14:2e:5e:86:d9:62")
-    PHONE = ("192.168.0.12", "96:b3:ed:0b:1c:18")
-    ESP = ("192.168.0.30", "24:0a:c4:11:22:33")
+    ROUTER = ("192.168.50.1", "14:2e:5e:00:00:01")
+    PHONE = ("192.168.50.12", "96:00:00:00:00:12")
+    ESP = ("192.168.50.30", "24:0a:c4:11:22:33")
 
     def test_the_first_round_only_learns(self):
         inventory = Inventory(baseline_rounds=1)
-        events = inventory.observe(1000, [obs(*self.ROUTER), obs(*self.PHONE)], "192.168.0.1")
+        events = inventory.observe(1000, [obs(*self.ROUTER), obs(*self.PHONE)], "192.168.50.1")
         self.assertEqual(events, [])
-        self.assertEqual([d["ip"] for d in inventory.snapshot()], ["192.168.0.1", "192.168.0.12"])
+        self.assertEqual([d["ip"] for d in inventory.snapshot()], ["192.168.50.1", "192.168.50.12"])
         self.assertEqual(inventory.snapshot()[0]["kind"], "router")
         self.assertIn("randomized_mac", inventory.snapshot()[1])
-        events = inventory.observe(2000, [obs(*self.ROUTER), obs(*self.PHONE), obs(*self.ESP)], "192.168.0.1")
+        events = inventory.observe(2000, [obs(*self.ROUTER), obs(*self.PHONE), obs(*self.ESP)], "192.168.50.1")
         self.assertEqual([(e["kind"], e["device_id"]) for e in events], [("new_device", self.ESP[1])])
 
     def test_a_device_goes_quiet_and_comes_back(self):
@@ -357,43 +357,43 @@ class InventoryTests(unittest.TestCase):
     def test_a_device_that_changes_address(self):
         inventory = Inventory(baseline_rounds=1)
         inventory.observe(0, [obs(*self.ESP)])
-        events = inventory.observe(5000, [obs("192.168.0.99", self.ESP[1])])
-        self.assertEqual([(e["kind"], e["detail"]) for e in events], [("ip_changed", "192.168.0.30 to 192.168.0.99")])
+        events = inventory.observe(5000, [obs("192.168.50.99", self.ESP[1])])
+        self.assertEqual([(e["kind"], e["detail"]) for e in events], [("ip_changed", "192.168.50.30 to 192.168.50.99")])
         self.assertEqual(len(inventory.snapshot()), 1)
 
     def test_a_device_known_only_by_its_address_gets_its_mac(self):
         inventory = Inventory(baseline_rounds=1)
-        inventory.observe(0, [obs("192.168.0.70")])
-        self.assertEqual(inventory.snapshot()[0]["id"], "ip-192-168-0-70")
-        self.assertEqual(inventory.observe(1000, [obs("192.168.0.70", self.ESP[1])]), [])
+        inventory.observe(0, [obs("192.168.50.70")])
+        self.assertEqual(inventory.snapshot()[0]["id"], "ip-192-168-50-70")
+        self.assertEqual(inventory.observe(1000, [obs("192.168.50.70", self.ESP[1])]), [])
         device = inventory.snapshot()[0]
         self.assertEqual((device["id"], device["mac"], device["first_seen_ms"]), (self.ESP[1], self.ESP[1], 0))
         self.assertIn("Espressif", device["vendor"])
 
     def test_two_machines_for_one_address(self):
         inventory = Inventory(baseline_rounds=1)
-        inventory.observe(0, [obs(*self.ROUTER), obs(*self.PHONE)], "192.168.0.1")
+        inventory.observe(0, [obs(*self.ROUTER), obs(*self.PHONE)], "192.168.50.1")
         # somebody else answers for the router's address while the router is still there
-        events = inventory.observe(30_000, [obs("192.168.0.1", "de:ad:be:ef:01:01"), obs(*self.PHONE)], "192.168.0.1")
+        events = inventory.observe(30_000, [obs("192.168.50.1", "de:ad:be:ef:01:01"), obs(*self.PHONE)], "192.168.50.1")
         self.assertEqual([e["kind"] for e in events], ["new_device", "arp_conflict"])
         self.assertIn("the router", events[1]["detail"])
         # said once, not at every scan
-        again = inventory.observe(60_000, [obs("192.168.0.1", "de:ad:be:ef:01:01"), obs(*self.PHONE)], "192.168.0.1")
+        again = inventory.observe(60_000, [obs("192.168.50.1", "de:ad:be:ef:01:01"), obs(*self.PHONE)], "192.168.50.1")
         self.assertEqual([e["kind"] for e in again], [])
 
     def test_a_handover_is_not_a_conflict(self):
         inventory = Inventory(offline_after_s=30, baseline_rounds=1)
         inventory.observe(0, [obs(*self.PHONE), obs(*self.ROUTER)])
         inventory.observe(100_000, [obs(*self.ROUTER)])                      # the phone went away and is marked offline
-        events = inventory.observe(200_000, [obs("192.168.0.12", "aa:bb:cc:00:00:01"), obs(*self.ROUTER)])
+        events = inventory.observe(200_000, [obs("192.168.50.12", "aa:bb:cc:00:00:01"), obs(*self.ROUTER)])
         self.assertEqual([e["kind"] for e in events], ["new_device"])         # the address was lent to another device: new, but no conflict
 
     def test_ports_that_open_and_close(self):
         inventory = Inventory(baseline_rounds=1)
-        inventory.observe(0, [obs(*self.ROUTER, ports={80: ("http", None), 443: ("https", None)})], "192.168.0.1")
-        self.assertEqual(inventory.observe(1000, [obs(*self.ROUTER, ports={80: ("http", None), 443: ("https", None)})], "192.168.0.1"), [])
-        self.assertEqual(inventory.observe(2000, [obs(*self.ROUTER)], "192.168.0.1"), [])       # not scanned this time is not "nothing open"
-        events = inventory.observe(3000, [obs(*self.ROUTER, ports={80: ("http", None), 23: ("telnet", "login:")})], "192.168.0.1")
+        inventory.observe(0, [obs(*self.ROUTER, ports={80: ("http", None), 443: ("https", None)})], "192.168.50.1")
+        self.assertEqual(inventory.observe(1000, [obs(*self.ROUTER, ports={80: ("http", None), 443: ("https", None)})], "192.168.50.1"), [])
+        self.assertEqual(inventory.observe(2000, [obs(*self.ROUTER)], "192.168.50.1"), [])       # not scanned this time is not "nothing open"
+        events = inventory.observe(3000, [obs(*self.ROUTER, ports={80: ("http", None), 23: ("telnet", "login:")})], "192.168.50.1")
         self.assertEqual([(e["kind"], e["port"]) for e in events], [("port_opened", 23), ("port_closed", 443)])
         port = next(p for p in inventory.snapshot()[0]["ports"] if p["port"] == 23)
         self.assertEqual((port["service"], port["banner"]), ("telnet", "login:"))
@@ -402,13 +402,13 @@ class InventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "inventory.json"
             first = Inventory(path, baseline_rounds=1)
-            first.observe(0, [obs(*self.ROUTER, ports={80: ("http", None)})], "192.168.0.1")
-            first.observe(1000, [obs(*self.ROUTER, ports={80: ("http", None)}), obs(*self.ESP)], "192.168.0.1")
+            first.observe(0, [obs(*self.ROUTER, ports={80: ("http", None)})], "192.168.50.1")
+            first.observe(1000, [obs(*self.ROUTER, ports={80: ("http", None)}), obs(*self.ESP)], "192.168.50.1")
             first.save()
             second = Inventory(path, baseline_rounds=1)
             self.assertTrue(second.baseline_done)
             self.assertEqual(len(second.snapshot()), 2)
-            self.assertEqual(second.observe(2000, [obs(*self.ROUTER, ports={80: ("http", None), 22: ("ssh", None)}), obs(*self.ESP)], "192.168.0.1")[0]["kind"], "port_opened")
+            self.assertEqual(second.observe(2000, [obs(*self.ROUTER, ports={80: ("http", None), 22: ("ssh", None)}), obs(*self.ESP)], "192.168.50.1")[0]["kind"], "port_opened")
             self.assertEqual(second.log.events[-1]["id"], "e2")     # the ids go on where they stopped
             path.write_text("{ not json", encoding="utf-8")
             self.assertEqual(Inventory(path, baseline_rounds=1).snapshot(), [])          # a damaged file is a network not learned yet
@@ -566,7 +566,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("de:ad:be:ef:00:77", [e["device_id"] for e in by_kind["new_device"]])                     # the unknown device that joined
         self.assertEqual([(e["port"]) for e in by_kind["port_opened"]], [23])                                   # the camera opened Telnet
         # the smart plug went and came back; the router's own MAC is then no longer seen (somebody else answers for its address), and that too is told
-        self.assertEqual([e["device_id"] for e in by_kind["device_offline"]], [by_kind["device_online"][0]["device_id"], "14:2e:5e:86:d9:62"])
+        self.assertEqual([e["device_id"] for e in by_kind["device_offline"]], [by_kind["device_online"][0]["device_id"], "14:2e:5e:00:00:01"])
         self.assertEqual(len(by_kind["device_online"]), 1)
         # while the router did not answer nobody was called offline: the devices that were still there were not reported gone
         self.assertEqual([e for e in by_kind["device_offline"] if 20 <= (e["at_ms"] - self._t0) // 10_000 < 24], [])
@@ -583,14 +583,14 @@ class ScenarioTests(unittest.TestCase):
         _agent, _io, messages = self.run_scenario(ticks=8)
         last = messages[-1]
         by_ip = {d["ip"]: d for d in last["devices"]}
-        self.assertEqual(by_ip["192.168.0.1"]["kind"], "router")
-        self.assertEqual(by_ip["192.168.0.203"]["kind"], "camera")
-        self.assertEqual(by_ip["192.168.0.40"]["kind"], "printer")
-        self.assertEqual(by_ip["192.168.0.50"]["kind"], "tv")
-        self.assertEqual(by_ip["192.168.0.12"]["kind"], "phone")
-        self.assertIn("Espressif", by_ip["192.168.0.30"]["vendor"])
-        self.assertEqual(by_ip["192.168.0.10"]["hostname"] is not None, True)          # the machine itself
-        self.assertEqual(last["interface"]["cidr"], "192.168.0.0/24")
+        self.assertEqual(by_ip["192.168.50.1"]["kind"], "router")
+        self.assertEqual(by_ip["192.168.50.203"]["kind"], "camera")
+        self.assertEqual(by_ip["192.168.50.40"]["kind"], "printer")
+        self.assertEqual(by_ip["192.168.50.50"]["kind"], "tv")
+        self.assertEqual(by_ip["192.168.50.12"]["kind"], "phone")
+        self.assertIn("Espressif", by_ip["192.168.50.30"]["vendor"])
+        self.assertEqual(by_ip["192.168.50.10"]["hostname"] is not None, True)          # the machine itself
+        self.assertEqual(last["interface"]["cidr"], "192.168.50.0/24")
         self.assertIn("rx_bps", last["interface"])
         self.assertEqual(last["internet"]["state"], "up")
         self.assertGreaterEqual(len(last["devices"]), 9)
@@ -608,13 +608,13 @@ class ScenarioTests(unittest.TestCase):
                 return super().ping_many(ips)
         clock = Clock()
         io = Recording(clock)
-        agent = Agent(io, Config(scan_every_s=10, publish_every_s=10, skip={"192.168.0.203"}))
+        agent = Agent(io, Config(scan_every_s=10, publish_every_s=10, skip={"192.168.50.203"}))
         for tick in range(4):
             clock.now = io._t0 + tick * 10_000
             agent.step()
         self.assertTrue(touched)
-        self.assertFalse([t for t in touched if t[1] == "192.168.0.203"])
-        self.assertNotIn("192.168.0.203", {d["ip"] for d in agent.inventory.snapshot()})
+        self.assertFalse([t for t in touched if t[1] == "192.168.50.203"])
+        self.assertNotIn("192.168.50.203", {d["ip"] for d in agent.inventory.snapshot()})
 
     def test_no_ports_means_no_ports(self):
         agent, _io, messages = self.run_scenario(ticks=4, no_ports=True)
@@ -634,7 +634,7 @@ class ScenarioTests(unittest.TestCase):
             second.step()
             new = [e for e in second.log.events[count:] if e["kind"] == "new_device"]
             self.assertEqual([e["device_id"] for e in new], [])              # the devices of before are not new after a restart
-            self.assertTrue(all(d["first_seen_ms"] <= io._t0 + 10_000 for d in second.inventory.snapshot() if d["ip"] != "192.168.0.77"))
+            self.assertTrue(all(d["first_seen_ms"] <= io._t0 + 10_000 for d in second.inventory.snapshot() if d["ip"] != "192.168.50.77"))
 
     def test_nothing_is_published_between_publications(self):
         clock = Clock()
@@ -732,7 +732,7 @@ class CliTests(unittest.TestCase):
         code, out, _ = self.run_cli("oui", "24:0a:c4:11:22:33")
         self.assertEqual(code, 0)
         self.assertIn("Espressif", out)
-        self.assertIn("randomised", self.run_cli("oui", "96:b3:ed:0b:1c:18")[1])
+        self.assertIn("randomised", self.run_cli("oui", "96:00:00:00:00:12")[1])
         self.assertEqual(self.run_cli("oui", "nope")[0], 2)
 
     def test_a_public_range_is_refused(self):
@@ -786,20 +786,20 @@ class RoundTwoTests(unittest.TestCase):
         # a phone with a randomised address that has not been seen for two weeks is forgotten; a machine with a real address never is
         later = now + 15 * 86_400_000
         inventory.devices.clear()
-        inventory.observe(now, [Observation(ip="192.168.0.12", mac="96:b3:ed:0b:1c:18"), Observation(ip="192.168.0.2", mac="14:2e:5e:86:d9:62")])
+        inventory.observe(now, [Observation(ip="192.168.50.12", mac="96:00:00:00:00:12"), Observation(ip="192.168.50.2", mac="14:2e:5e:00:00:01")])
         inventory.observe(later, [], mark_offline=True)
         self.assertEqual(inventory.forget_old(later), 1)
-        self.assertEqual([d.ip for d in inventory.devices.values()], ["192.168.0.2"])
+        self.assertEqual([d.ip for d in inventory.devices.values()], ["192.168.50.2"])
 
     def test_a_device_that_sends_the_login_elsewhere_is_not_followed(self):
         from urllib.error import URLError
         from urllib.request import Request
         from armor_network.orders import _PrivateRedirects
         handler = _PrivateRedirects()
-        request = Request("http://192.168.0.5/")
+        request = Request("http://192.168.50.5/")
         with self.assertRaises(URLError):
             handler.redirect_request(request, None, 302, "Found", {}, "http://evil.example/steal")
-        self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "http://192.168.0.5/login"))
+        self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "http://192.168.50.5/login"))
 
 
 if __name__ == "__main__":

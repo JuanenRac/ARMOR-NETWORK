@@ -13,7 +13,6 @@ time, or change anything on any device. It reads.
 from __future__ import annotations
 
 import ipaddress
-import socket
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, cast
@@ -35,6 +34,7 @@ class NetworkIO(Protocol):
     def now_ms(self) -> int: ...
     def sleep(self, seconds: float) -> None: ...
     def interface(self) -> dict: ...
+    def own_name(self) -> str | None: ...
     def all_hosts(self) -> list[str]: ...
     def poke(self, ips: list[str]) -> None: ...
     def arp_table(self) -> dict[str, str]: ...
@@ -231,10 +231,7 @@ class Agent:
                 continue
             latency, ttl = pings.get(ip, (None, None))
             observations.append(Observation(ip=ip, mac=arp.get(ip), latency_ms=latency, ttl=ttl))
-        try:
-            own_name = socket.gethostname()
-        except OSError:
-            own_name = None
+        own_name = self.io.own_name()
         observations.append(Observation(ip=own_ip, mac=info.get("mac"), latency_ms=0.0, hostname=own_name))
         names_left, ports_left = self.config.max_names_per_step, self.config.max_ports_per_step
         if self.config.router_login and gateway and now >= self._next["router"]:

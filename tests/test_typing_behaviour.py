@@ -28,7 +28,7 @@ class ScanGuard(unittest.TestCase):
 
 class OrderParsing(unittest.TestCase):
     def _order(self, **extra):
-        return parse_orders({"commands": [{"type": "inspect", "id": "abc12345", "ip": "192.168.0.9", **extra}]})
+        return parse_orders({"commands": [{"type": "inspect", "id": "abc12345", "ip": "192.168.50.9", **extra}]})
 
     def test_login_only_for_inspect_with_a_dict(self):
         order = self._order(auth={"user": "admin", "password": "pw"})[0]

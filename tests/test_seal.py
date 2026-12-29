@@ -33,14 +33,14 @@ class SealTest(unittest.TestCase):
 
         self.assertEqual(seal_for("k" * 64, "hello"), VECTOR)    # the construction here is the server's, byte for byte
         sealed = seal_for("k" * 64, json.dumps({"user": "u", "password": "p"}))
-        body = {"commands": [{"id": "c1", "type": "inspect", "ip": "192.168.0.1", "device_id": "d1", "auth_sealed": sealed}]}
+        body = {"commands": [{"id": "c1", "type": "inspect", "ip": "192.168.50.1", "device_id": "d1", "auth_sealed": sealed}]}
         order = parse_orders(body, "k" * 64)[0]
         self.assertEqual((order.user, order.password), ("u", "p"))
         self.assertIsNone(parse_orders(body, "j" * 64)[0].user)              # another token opens nothing
         withheld = parse_orders(body, "k" * 64, allow_login=False)[0]        # plain http across the network: never opened
         self.assertIsNone(withheld.user)
         self.assertTrue(withheld.login_withheld)
-        plain = {"commands": [{"id": "c2", "type": "inspect", "ip": "192.168.0.1", "auth_sealed": VECTOR}]}
+        plain = {"commands": [{"id": "c2", "type": "inspect", "ip": "192.168.50.1", "auth_sealed": VECTOR}]}
         self.assertIsNone(parse_orders(plain, "k" * 64)[0].user)             # "hello" is not a login
 
 if __name__ == "__main__":

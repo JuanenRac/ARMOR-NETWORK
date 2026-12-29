@@ -76,7 +76,7 @@ def parse_route_windows(text: str) -> tuple[str, str] | None:
 
 
 def parse_ip_route(text: str) -> tuple[str | None, str | None] | None:
-    """`ip route show default`: `default via 192.168.0.1 dev eth0 ...` as (gateway, interface name). A route with no `via` (a point-to-point link: `default dev wwan0`) has no gateway;
+    """`ip route show default`: `default via 192.168.50.1 dev eth0 ...` as (gateway, interface name). A route with no `via` (a point-to-point link: `default dev wwan0`) has no gateway;
     with several default routes the one with the lowest metric is the one the system uses."""
     best: tuple[int, int, str | None, str | None] | None = None
     for number, line in enumerate(text.splitlines()):

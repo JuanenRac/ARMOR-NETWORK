@@ -33,13 +33,13 @@ class Parsing(unittest.TestCase):
         self.assertEqual((defaults.allow_dhcp, defaults.dhcp_interface), ([], ""))
 
     def test_a_complete_file(self):
-        settings = config_file.parse('{"rogue_dhcp": true, "allow_dhcp": ["192.168.0.2", "fe80::1"], "router_igd": true, "dhcp_interface": "192.168.0.10"}')
-        self.assertEqual((settings.rogue_dhcp, settings.router_igd, settings.dhcp_interface), (True, True, "192.168.0.10"))
-        self.assertEqual(settings.allow_dhcp, ["192.168.0.2", "fe80::1"])
+        settings = config_file.parse('{"rogue_dhcp": true, "allow_dhcp": ["192.168.50.2", "fe80::1"], "router_igd": true, "dhcp_interface": "192.168.50.10"}')
+        self.assertEqual((settings.rogue_dhcp, settings.router_igd, settings.dhcp_interface), (True, True, "192.168.50.10"))
+        self.assertEqual(settings.allow_dhcp, ["192.168.50.2", "fe80::1"])
 
     def test_what_is_wrong_is_refused_with_the_key(self):
         for text, word in (("[]", "object"), ("nope", "JSON"), ('{"rogue": true}', "unknown key"), ('{"rogue_dhcp": "yes"}', "rogue_dhcp"), ('{"router_igd": 1}', "router_igd"),
-                           ('{"allow_dhcp": "192.168.0.2"}', "allow_dhcp"), ('{"allow_dhcp": ["not-an-address"]}', "not an address"), ('{"allow_dhcp": ' + str(["10.0.0.1"] * 33).replace("'", '"') + "}", "at most"),
+                           ('{"allow_dhcp": "192.168.50.2"}', "allow_dhcp"), ('{"allow_dhcp": ["not-an-address"]}', "not an address"), ('{"allow_dhcp": ' + str(["10.0.0.1"] * 33).replace("'", '"') + "}", "at most"),
                            ('{"dhcp_interface": "eth0"}', "dhcp_interface"), ('{"dhcp_interface": "8.8.8.8"}', "dhcp_interface"), ('{"dhcp_interface": 5}', "dhcp_interface")):
             with self.assertRaises(config_file.ConfigFileError, msg=text) as caught:
                 config_file.parse(text)
@@ -83,13 +83,13 @@ class OnTheCommandLine(unittest.TestCase):
         self.assertEqual(config.dhcp_allowed, set())
 
     def test_the_file_in_the_data_directory_turns_the_checks_on(self):
-        _code, _err, config = self.seen_config(file_text='{"rogue_dhcp": true, "router_igd": true, "allow_dhcp": ["192.168.0.9"]}')
+        _code, _err, config = self.seen_config(file_text='{"rogue_dhcp": true, "router_igd": true, "allow_dhcp": ["192.168.50.9"]}')
         self.assertTrue(config.rogue_dhcp and config.router_igd)
-        self.assertEqual(config.dhcp_allowed, {"192.168.0.9"})
+        self.assertEqual(config.dhcp_allowed, {"192.168.50.9"})
 
     def test_a_flag_wins_over_the_file(self):
-        _code, _err, config = self.seen_config("--allow-dhcp", "192.168.0.7", file_text='{"allow_dhcp": ["192.168.0.9"]}')
-        self.assertEqual(config.dhcp_allowed, {"192.168.0.7"})
+        _code, _err, config = self.seen_config("--allow-dhcp", "192.168.50.7", file_text='{"allow_dhcp": ["192.168.50.9"]}')
+        self.assertEqual(config.dhcp_allowed, {"192.168.50.7"})
         _code, _err, config = self.seen_config("--rogue-dhcp")
         self.assertTrue(config.rogue_dhcp)
 
@@ -108,7 +108,7 @@ class OnTheCommandLine(unittest.TestCase):
         code, err, _config = self.seen_config(file_text='{"dhcp_interface": "8.8.8.8"}')
         self.assertEqual(code, 2)
         self.assertIn("config:", err)
-        code, _err, _config = self.seen_config(file_text='{"dhcp_interface": "192.168.0.10"}')
+        code, _err, _config = self.seen_config(file_text='{"dhcp_interface": "192.168.50.10"}')
         self.assertEqual(code, 0)
 
 

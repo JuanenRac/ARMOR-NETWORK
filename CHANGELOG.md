@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Sample data:** the demonstration and the examples use invented addresses, hardware addresses and device names, and the demonstration no longer reads the name of the computer it runs on.
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - **What has been proven on real hardware:** the manifest says bench evidence: it runs on the CM5 test bench; test counts are no longer typed in the manifest notes.
 - The test count in the READMEs matches the tests that run now.

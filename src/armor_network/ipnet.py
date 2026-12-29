@@ -50,7 +50,7 @@ def hosts_of(cidr: str) -> list[str]:
 
 
 def network_of(ip: str, mask: str) -> str:
-    """The CIDR of an address and its mask (255.255.255.0 -> 192.168.0.0/24), or '' when the mask is not a mask."""
+    """The CIDR of an address and its mask (255.255.255.0 -> 192.168.50.0/24), or '' when the mask is not a mask."""
     try:
         return str(ipaddress.ip_network(f"{ip}/{mask}", strict=False))
     except ValueError:
@@ -68,5 +68,5 @@ def is_mask(text: str) -> bool:
 
 
 def dashed(ip: str) -> str:
-    """192.168.0.7 -> 192-168-0-7, the form of a device id that is known only by its address."""
+    """192.168.50.7 -> 192-168-50-7, the form of a device id that is known only by its address."""
     return ip.replace(".", "-")

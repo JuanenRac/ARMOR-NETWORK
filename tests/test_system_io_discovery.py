@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from armor_network import dnswire, system_io  # noqa: E402
 from armor_network.system_io import SystemIO  # noqa: E402
 
-SSDP = (b"HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nLOCATION: http://192.168.0.20:49152/desc.xml\r\nSERVER: tv\r\n\r\n")
+SSDP = (b"HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nLOCATION: http://192.168.50.20:49152/desc.xml\r\nSERVER: tv\r\n\r\n")
 
 
 class FakeUdp:
@@ -89,9 +89,9 @@ class Discovery(unittest.TestCase):
 
     def test_an_mdns_answer_names_the_services_and_the_host_of_that_address_only(self):
         message = answers((dnswire.TYPE_PTR, "x", "_http._tcp.local"), (dnswire.TYPE_PTR, "x", "_http._tcp.local"), (dnswire.TYPE_PTR, "x", "_ipp._tcp.local"),
-                          (dnswire.TYPE_A, "printer.local", "192.168.0.30"), (dnswire.TYPE_A, "liar.local", "192.168.0.99"))
-        found = discover(FakeUdp([(b"mdns", ("192.168.0.30", 5353)), socket.timeout()]), parse=lambda data: message, clock_steps=6, listen_s=2)
-        self.assertEqual(found, {"192.168.0.30": {"hostname": "printer", "services": ["_http._tcp", "_ipp._tcp"]}})
+                          (dnswire.TYPE_A, "printer.local", "192.168.50.30"), (dnswire.TYPE_A, "liar.local", "192.168.50.99"))
+        found = discover(FakeUdp([(b"mdns", ("192.168.50.30", 5353)), socket.timeout()]), parse=lambda data: message, clock_steps=6, listen_s=2)
+        self.assertEqual(found, {"192.168.50.30": {"hostname": "printer", "services": ["_http._tcp", "_ipp._tcp"]}})
 
     def test_an_answer_from_outside_the_private_ranges_is_ignored(self):
         message = answers((dnswire.TYPE_PTR, "x", "_http._tcp.local"))
@@ -101,7 +101,7 @@ class Discovery(unittest.TestCase):
     def test_a_message_that_cannot_be_read_is_skipped_and_the_listening_goes_on(self):
         def parse(data):
             raise ValueError("garbage")
-        found = discover(FakeUdp([(b"junk", ("192.168.0.30", 5353)), OSError("reset")]), parse=parse, clock_steps=6, listen_s=2)
+        found = discover(FakeUdp([(b"junk", ("192.168.50.30", 5353)), OSError("reset")]), parse=parse, clock_steps=6, listen_s=2)
         self.assertEqual(found, {})
 
     def test_an_ssdp_answer_gives_the_service_and_the_description_names_the_device(self):
@@ -119,26 +119,26 @@ class Discovery(unittest.TestCase):
         def open_url(location, *args):
             asked.append(location)
             return Description()
-        found = discover(FakeUdp([(SSDP, ("192.168.0.20", 1900))]), clock_steps=8, listen_s=3, open_url=open_url)
-        self.assertEqual(found["192.168.0.20"]["hostname"], "Living room TV")
-        self.assertEqual(len(found["192.168.0.20"]["services"]), 1)
-        self.assertEqual(asked, ["http://192.168.0.20:49152/desc.xml"])
+        found = discover(FakeUdp([(SSDP, ("192.168.50.20", 1900))]), clock_steps=8, listen_s=3, open_url=open_url)
+        self.assertEqual(found["192.168.50.20"]["hostname"], "Living room TV")
+        self.assertEqual(len(found["192.168.50.20"]["services"]), 1)
+        self.assertEqual(asked, ["http://192.168.50.20:49152/desc.xml"])
 
     def test_a_location_on_another_address_is_never_fetched(self):
-        liar = SSDP.replace(b"192.168.0.20:49152", b"192.168.0.77:80")
+        liar = SSDP.replace(b"192.168.50.20:49152", b"192.168.50.77:80")
         asked = []
-        found = discover(FakeUdp([(liar, ("192.168.0.20", 1900))]), clock_steps=8, listen_s=3, open_url=lambda *args: asked.append(args))
+        found = discover(FakeUdp([(liar, ("192.168.50.20", 1900))]), clock_steps=8, listen_s=3, open_url=lambda *args: asked.append(args))
         self.assertEqual(asked, [])
-        self.assertIsNone(found["192.168.0.20"]["hostname"])
+        self.assertIsNone(found["192.168.50.20"]["hostname"])
 
     def test_a_description_that_cannot_be_fetched_leaves_the_host_unnamed(self):
         def broken(*args):
             raise OSError("refused")
-        found = discover(FakeUdp([(SSDP, ("192.168.0.20", 1900))]), clock_steps=8, listen_s=3, open_url=broken)
-        self.assertIsNone(found["192.168.0.20"]["hostname"])
+        found = discover(FakeUdp([(SSDP, ("192.168.50.20", 1900))]), clock_steps=8, listen_s=3, open_url=broken)
+        self.assertIsNone(found["192.168.50.20"]["hostname"])
 
     def test_a_name_the_device_already_gave_by_mdns_is_not_replaced_by_its_description(self):
-        message = answers((dnswire.TYPE_A, "tv.local", "192.168.0.20"))
+        message = answers((dnswire.TYPE_A, "tv.local", "192.168.50.20"))
 
         class Description:
             def __enter__(self):
@@ -149,8 +149,8 @@ class Discovery(unittest.TestCase):
 
             def read(self, size):
                 return b"<friendlyName>Another name</friendlyName>"
-        found = discover(FakeUdp([(b"mdns", ("192.168.0.20", 5353)), (SSDP, ("192.168.0.20", 1900))]), parse=lambda data: message, clock_steps=8, listen_s=3, open_url=lambda *a: Description())
-        self.assertEqual(found["192.168.0.20"]["hostname"], "tv")
+        found = discover(FakeUdp([(b"mdns", ("192.168.50.20", 5353)), (SSDP, ("192.168.50.20", 1900))]), parse=lambda data: message, clock_steps=8, listen_s=3, open_url=lambda *a: Description())
+        self.assertEqual(found["192.168.50.20"]["hostname"], "tv")
 
 
 if __name__ == "__main__":

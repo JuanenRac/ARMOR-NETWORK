@@ -85,7 +85,7 @@ class DnsReaderEdges(unittest.TestCase):
         srv = struct.pack(">HHH", 0, 0, 631) + target
         txt = b"\x05ty=ab" + b"\x03x=1"
         data = (header(qd=1, an=5) + name + struct.pack(">HH", 12, 1)
-                + record(name, 1, bytes([192, 168, 0, 7]))
+                + record(name, 1, bytes([192, 168, 50, 7]))
                 + record(name, 12, target)
                 + record(name, 33, srv)
                 + record(name, 16, txt)
@@ -93,7 +93,7 @@ class DnsReaderEdges(unittest.TestCase):
         message = dnswire.parse_message(data)
         self.assertEqual(message["questions"], [("printer.local", 12)])
         answers = message["answers"]
-        self.assertEqual(answers[0]["data"], "192.168.0.7")
+        self.assertEqual(answers[0]["data"], "192.168.50.7")
         self.assertEqual(answers[1]["data"], "host.local")
         self.assertEqual(answers[2]["data"], {"port": 631, "target": "host.local"})
         self.assertEqual(answers[3]["data"], ["ty=ab", "x=1"])
@@ -252,7 +252,7 @@ class DeliveryEdges(unittest.TestCase):
         self.assertTrue(publisher.login_may_travel("http://localhost:3000"))
         self.assertTrue(publisher.login_may_travel("http://127.0.0.1:3000"))
         self.assertTrue(publisher.login_may_travel("http://[::1]:3000"))
-        self.assertFalse(publisher.login_may_travel("http://192.168.0.5:3000"))
+        self.assertFalse(publisher.login_may_travel("http://192.168.50.5:3000"))
         self.assertFalse(publisher.login_may_travel("http://server.local"))
         self.assertFalse(publisher.login_may_travel("ftp://"))
 

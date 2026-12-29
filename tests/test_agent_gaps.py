@@ -13,8 +13,7 @@ COMMON = ROOT.parent / "ARMOR-COMMON" / "src"
 if COMMON.is_dir():
     sys.path.insert(0, str(COMMON))
 
-from armor_network import agent as agent_module  # noqa: E402
-from armor_network import orders  # noqa: E402
+from armor_network import orders, system_io  # noqa: E402
 from armor_network.agent import Agent, Config  # noqa: E402
 from armor_network.sim_io import SimIO  # noqa: E402
 
@@ -48,35 +47,35 @@ class Orders(unittest.TestCase):
         scan = io.ping_many
 
         def broken(ips):
-            if list(ips) == ["192.168.0.50"]:
+            if list(ips) == ["192.168.50.50"]:
                 raise RuntimeError("socket gone")
             return scan(ips)
 
         io.ping_many = broken
-        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.0.50"))["p1"]
+        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.50.50"))["p1"]
         self.assertFalse(result["ok"])
         self.assertIn("the order failed: socket gone", result["output"])
 
     def test_a_ping_nobody_answers_says_so(self):
         agent, io, _ = started()
         io.ping_many = lambda ips: {}
-        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.0.50"))["p1"]
-        self.assertEqual((result["ok"], result["output"]), (False, "192.168.0.50 did not answer"))
+        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.50.50"))["p1"]
+        self.assertEqual((result["ok"], result["output"]), (False, "192.168.50.50 did not answer"))
 
     def test_a_ping_answer_with_a_ttl_says_it(self):
         agent, io, _ = started()
         io.ping_many = lambda ips: {ip: (3.25, 64) for ip in ips}
-        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.0.50"))["p1"]
+        result = results_of(agent, orders.Order("p1", "ping", ip="192.168.50.50"))["p1"]
         self.assertTrue(result["ok"])
         self.assertIn("(TTL 64)", result["output"])
         io.ping_many = lambda ips: {ip: (3.25, 0) for ip in ips}
-        self.assertNotIn("TTL", results_of(agent, orders.Order("p2", "ping", ip="192.168.0.50"))["p2"]["output"])
+        self.assertNotIn("TTL", results_of(agent, orders.Order("p2", "ping", ip="192.168.50.50"))["p2"]["output"])
 
     def test_a_login_that_the_server_withheld_is_not_used_and_the_note_says_why(self):
         agent, io, _ = started()
         calls = []
         io.inspect_web = lambda ip, port, user, password: calls.append((user, password)) or {"ok": True, "output": "looked"}
-        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.0.50", user="admin", password="p", login_withheld=True))["w1"]
+        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50", user="admin", password="p", login_withheld=True))["w1"]
         self.assertIn("would travel to this node in the clear", result["output"])
 
     def test_a_login_is_not_sent_when_two_machines_claimed_the_address_a_moment_ago(self):
@@ -84,26 +83,33 @@ class Orders(unittest.TestCase):
         calls = []
         io.inspect_web = lambda ip, port, user, password: calls.append((user, password)) or {"ok": True, "output": "looked"}
         io.arp_table = lambda: {}
-        agent.log.events.append({"kind": "arp_conflict", "at_ms": clock.now, "detail": "192.168.0.50 claimed by two machines"})
-        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.0.50", mac="aa:aa:aa:aa:aa:aa", user="admin", password="p"))["w1"]
+        agent.log.events.append({"kind": "arp_conflict", "at_ms": clock.now, "detail": "192.168.50.50 claimed by two machines"})
+        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50", mac="aa:aa:aa:aa:aa:aa", user="admin", password="p"))["w1"]
         self.assertEqual(calls, [(None, None)])
-        self.assertIn("two machines claimed 192.168.0.50", result["output"])
+        self.assertIn("two machines claimed 192.168.50.50", result["output"])
 
     def test_a_note_for_the_mac_that_answers_is_added_when_the_device_changed(self):
         agent, io, _ = started()
         io.inspect_web = lambda ip, port, user, password: {"ok": True, "output": "looked"}
-        io.arp_table = lambda: {"192.168.0.50": "aa:aa:aa:aa:aa:aa"}
-        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.0.50", mac="bb:bb:bb:bb:bb:bb", user="admin", password="p"))["w1"]
+        io.arp_table = lambda: {"192.168.50.50": "aa:aa:aa:aa:aa:aa"}
+        result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50", mac="bb:bb:bb:bb:bb:bb", user="admin", password="p"))["w1"]
         self.assertIn("is answered by aa:aa:aa:aa:aa:aa", result["output"])
 
 
 class Readings(unittest.TestCase):
     def test_a_machine_with_no_name_is_still_listed(self):
         agent, io, clock = started()
-        with mock.patch.object(agent_module.socket, "gethostname", side_effect=OSError("no name")):
-            clock.now += 10_000
-            message = agent.step()
+        io.own_name = lambda: None
+        clock.now += 10_000
+        message = agent.step()
         self.assertIsNotNone(message)
+        # and the demonstration never reads the name of the computer that runs it
+        agent, io, clock = started()
+        with mock.patch("socket.gethostname", side_effect=AssertionError("the real name was read")):
+            clock.now += 10_000
+            self.assertIsNotNone(agent.step())
+        with mock.patch("socket.gethostname", side_effect=OSError("no name")):
+            self.assertIsNone(system_io.SystemIO().own_name())
 
     def test_a_counter_that_went_down_makes_the_rate_unknown_until_the_next_reading(self):
         agent, io, clock = started()

@@ -122,6 +122,12 @@ class SystemIO:
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
 
+    def own_name(self) -> str | None:
+        try:
+            return socket.gethostname()
+        except OSError:
+            return None
+
     def interface(self) -> dict:
         """{"name", "ip", "cidr", "gateway", "mac"}: the interface the default route leaves by. The network is the one of its address and mask unless it was given."""
         if self._info is not None and time.monotonic() - self._info_at < INTERFACE_REFRESH_S:

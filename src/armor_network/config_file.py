@@ -81,7 +81,7 @@ def parse(text: str) -> FileSettings:
     if "dhcp_interface" in document:
         name = document["dhcp_interface"]
         if not isinstance(name, str) or (name and not is_private_address(name)):
-            raise ConfigFileError("dhcp_interface must be a private address of this machine, such as 192.168.0.10")
+            raise ConfigFileError("dhcp_interface must be a private address of this machine, such as 192.168.50.10")
         settings.dhcp_interface = name
     _read_router(document, settings)
     return settings
