@@ -293,7 +293,7 @@ class KindGuessEdges(unittest.TestCase):
         self.assertEqual(services.guess_kind(ports={32400}), "nas")
 
     def test_a_phone_made_by_a_maker_of_computers_is_not_a_computer(self):
-        kind = services.guess_kind(vendor="Apple, Inc.", hostname="Juan-iPhone")
+        kind = services.guess_kind(vendor="Apple, Inc.", hostname="Alex-iPhone")
         self.assertEqual(kind, "phone")
         self.assertEqual(services.guess_kind(vendor="Apple, Inc.", ports={22}), "computer")
         self.assertEqual(services.guess_kind(vendor="Apple, Inc."), "phone")

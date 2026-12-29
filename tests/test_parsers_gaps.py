@@ -52,17 +52,17 @@ class Ipconfig(unittest.TestCase):
 
 class NetBios(unittest.TestCase):
     def test_the_first_unique_name_is_the_machine_and_group_names_are_skipped(self):
-        self.assertEqual(parsers.parse_nbstat(answer([("WORKGROUP", 0x8000), ("JUANEN", 0)])), "JUANEN")
+        self.assertEqual(parsers.parse_nbstat(answer([("WORKGROUP", 0x8000), ("SIM-PC", 0)])), "SIM-PC")
 
     def test_an_answer_with_only_group_names_or_a_blank_one_has_no_name(self):
         self.assertIsNone(parsers.parse_nbstat(answer([("WORKGROUP", 0x8000)] * 3)))
         self.assertIsNone(parsers.parse_nbstat(answer([("", 0)] * 3)))
 
     def test_an_answer_that_stops_before_its_names_is_none(self):
-        full = answer([("JUANEN", 0)] * 3)
+        full = answer([("SIM-PC", 0)] * 3)
         self.assertIsNone(parsers.parse_nbstat(full[:70]))
         self.assertIsNone(parsers.parse_nbstat(full[:57]))
-        self.assertEqual(parsers.parse_nbstat(full[:-5]), "JUANEN")   # the first name was whole
+        self.assertEqual(parsers.parse_nbstat(full[:-5]), "SIM-PC")   # the first name was whole
         groups = answer([("WORKGROUP", 0x8000)] * 3)
         self.assertIsNone(parsers.parse_nbstat(groups[:-5]))
 
