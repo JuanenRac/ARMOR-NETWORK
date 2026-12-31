@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the network message has 98 conformance vectors, read from the contract.
+
 ### Changed
 
 - The test counts and figures of the README match what runs now.
