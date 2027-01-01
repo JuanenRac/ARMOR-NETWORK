@@ -155,6 +155,15 @@ class DhcpNotLooked(unittest.TestCase):
         self.assertEqual([e["kind"] for e in events], ["rogue_dhcp"])
         self.assertEqual(len(agent._last_rogue), 1)
         self.assertEqual(errors.getvalue().count("DHCP_NOT_CHECKED"), 1)
+        self.assertIs(agent._dhcp_checked, False)
+
+    def test_the_message_says_that_it_could_not_look(self):
+        io = SteadyIO()
+        io.dhcp_offers = lambda: None
+        agent = Agent(io, Config(public_info=False, rogue_dhcp=True, rogue_dhcp_every_s=60))
+        with contextlib.redirect_stderr(text_io.StringIO()):
+            message = agent.step()
+        self.assertEqual(message["dhcp_check"], "not_checked")
 
     def test_the_real_question_says_when_it_could_not_be_asked(self):
         probe = SystemIO()

@@ -97,8 +97,8 @@ class Agent:
         self.monitor = InternetMonitor(directory / "internet.json" if directory else None, log=self.log)
         self._next = {"internet": 0, "scan": 0, "discovery": 0, "publish": 0, "traffic": 0, "public": 0, "dhcp": 0, "router": 0}
         self._router_names: dict[str, str] = {}   # address -> name, as the router lists them (only when the login is on)
-        self._reported_findings: set[str] = set()
         self._last_rogue: list[dict] = []
+        self._dhcp_checked: bool | None = None   # None: never asked; kept for the message
         self._dns_addresses: list[str] | None = None
         self._public = PublicTracker(directory / "public.json" if directory else None)
         self._orders: list[Order] = []
@@ -302,6 +302,7 @@ class Agent:
             else:
                 rogue = rogue_dhcp_findings(judge(offers, allowed))
             self._dhcp_unchecked = offers is None
+            self._dhcp_checked = offers is not None
         elif self.config.rogue_dhcp:
             rogue = [f for f in self._last_rogue]
         self._last_rogue = rogue
@@ -309,14 +310,17 @@ class Agent:
         current = {f["id"] for f in found}
         events: list[dict] = []
         for finding in found:
-            if finding["id"] in self._reported_findings:
+            if finding["id"] in self.inventory.reported:
                 continue
             if finding["kind"] == "risky_port":
                 service = finding.get("service") or "port"
                 events.append(self.log.add("risky_port", now, device_id=finding["device_id"], port=finding["port"], recommendation=finding["recommendation"], detail=f"{service} ({finding['port']}) is open"))
             else:
                 events.append(self.log.add("rogue_dhcp", now, server=finding["server"], recommendation=finding["recommendation"], detail=f"{finding['server']} offers {finding.get('offered') or 'an address'}"))
-        self._reported_findings = current
+        # a DHCP finding is only withdrawn by a look that happened: until the first one of this run, what was told before a restart stays told
+        if self.config.rogue_dhcp and self._dhcp_checked is not True:
+            current |= {item for item in self.inventory.reported if item.startswith("rogue")}
+        self.inventory.reported = current
         return events
 
     def _traffic(self, now: int, info: dict | None = None) -> None:
@@ -357,6 +361,8 @@ class Agent:
             interface["rx_bps"], interface["tx_bps"] = self._bps
         message = {"kind": "network", "node_id": self.config.node_id, "contract": CONTRACT_VERSION, "timestamp_ms": now, "interface": interface, "internet": self.monitor.status(now),
                    "devices": self.inventory.snapshot(), "events": list(self.log.events)}
+        if self.config.rogue_dhcp and self._dhcp_checked is not None:
+            message["dhcp_check"] = "checked" if self._dhcp_checked else "not_checked"
         if self._scan_info is not None:
             message["scan"] = dict(self._scan_info)
         public = self._public.block() if self.config.public_info else None

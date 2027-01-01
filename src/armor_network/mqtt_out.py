@@ -1,7 +1,7 @@
 """Publishing the network state to an MQTT broker, as the second way out (the first is the server's own route).
 
 A node that publishes only here never receives the manual orders: those travel in the answer of the server's route and are never sent over MQTT. The client is the smallest one that
-does the job (MQTT 3.1.1, QoS 0, one connection per message, a user name and a password, with or without TLS) so that the project stays free of dependencies.
+does the job (MQTT 3.1.1, QoS 1 with its acknowledgement, one connection per message, a user name and a password, with or without TLS) so that the project stays free of dependencies.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
@@ -14,6 +14,7 @@ import ssl
 from urllib.parse import urlparse
 
 MAX_PAYLOAD = 256 * 1024
+PACKET_ID = b"\x00\x01"   # one message per connection, so one identifier is enough
 NODE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 
@@ -24,6 +25,10 @@ class MqttError(RuntimeError):
 def check_mqtt_url(url: str) -> str:
     """Only `mqtt://host[:port]` or `mqtts://host[:port]`: no login, path or query in the address (the login has its own settings)."""
     parsed = urlparse(url)
+    try:
+        parsed.port
+    except ValueError:
+        raise ValueError("--mqtt-url has a port that is not one") from None
     if parsed.scheme not in ("mqtt", "mqtts") or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query:
         raise ValueError("--mqtt-url must be a plain mqtt:// or mqtts:// address such as mqtt://192.0.2.10:18883")
     return f"{parsed.scheme}://{parsed.netloc}"
@@ -51,9 +56,19 @@ def connect_packet(client_id: str, user: str, password: str, keepalive: int = 30
     return b"\x10" + _length(len(body)) + body
 
 
+def _receive(connection: socket.socket, size: int) -> bytes:
+    answer = b""
+    while len(answer) < size:
+        chunk = connection.recv(size - len(answer))
+        if not chunk:
+            raise MqttError("the broker closed the connection")
+        answer += chunk
+    return answer
+
+
 def publish_packet(topic: str, payload: bytes) -> bytes:
-    body = _text(topic) + payload
-    return b"\x30" + _length(len(body)) + body
+    body = _text(topic) + PACKET_ID + payload
+    return b"\x32" + _length(len(body)) + body
 
 
 def publish(url: str, topic: str, payload: bytes, user: str = "", password: str = "", client_id: str = "armor-network", timeout: float = 6.0) -> None:
@@ -74,16 +89,14 @@ def publish(url: str, topic: str, payload: bytes, user: str = "", password: str 
                 connection = plain
             connection.settimeout(timeout)
             connection.sendall(connect_packet(client_id, user, password))
-            answer = b""
-            while len(answer) < 4:
-                chunk = connection.recv(4 - len(answer))
-                if not chunk:
-                    raise MqttError("the broker closed the connection")
-                answer += chunk
+            answer = _receive(connection, 4)
             if answer[0] != 0x20 or answer[1] != 2:
                 raise MqttError("the broker did not answer the connection the way MQTT does")
             if answer[3] != 0:
                 raise MqttError(f"the broker refused the login (code {answer[3]})")
-            connection.sendall(publish_packet(topic, payload) + b"\xe0\x00")
+            connection.sendall(publish_packet(topic, payload))
+            if _receive(connection, 4) != b"\x40\x02" + PACKET_ID:
+                raise MqttError("the broker did not acknowledge the message")
+            connection.sendall(b"\xe0\x00")
     except (OSError, ssl.SSLError) as error:
         raise MqttError(f"the broker could not be reached: {error.__class__.__name__}") from error

@@ -72,6 +72,9 @@ def _print_summary(message: dict) -> None:
         print(f"  event {event['id']:>4} {event['kind']:<15} {event.get('detail', '')}")
 
 
+MAX_RETRY_S = 60   # a warning waits this long at most once the server is back
+
+
 def _is_local(server: str) -> bool:
     from urllib.parse import urlparse
     host = (urlparse(server).hostname or "").lower()
@@ -112,8 +115,10 @@ def _run_loop(agent: Agent, args: argparse.Namespace, *, forever: bool) -> int:
     if getattr(args, "validate", False) and validate is None:
         print("--validate needs ARMOR-COMMON next to this project", file=sys.stderr)
         return 2
+    if mqtt_url.startswith("mqtt://") and mqtt_password and not _is_local(mqtt_url):
+        print("warning: the broker is spoken to without TLS: its password crosses the network in the clear (use mqtts://)", file=sys.stderr)
     published = 0
-    failures = 0           # consecutive deliveries that failed: the wait before the next try grows with them, up to five minutes
+    failures = 0           # consecutive deliveries that failed: the wait before the next try grows with them, up to a minute
     retry_at = 0.0
     try:
         while True:
@@ -128,7 +133,7 @@ def _run_loop(agent: Agent, args: argparse.Namespace, *, forever: bool) -> int:
                             failures = 0
                         except DeliveryError as error:
                             failures += 1
-                            retry_at = time.monotonic() + min(300, 10 * 2 ** min(failures, 5))
+                            retry_at = time.monotonic() + min(MAX_RETRY_S, 10 * 2 ** min(failures, 5))
                             print(f"ARMOR_NETWORK=UNDELIVERED {error} (next try in {int(retry_at - time.monotonic())} s)", file=sys.stderr)
                 elif not mqtt_url:
                     print(json.dumps(message, separators=(",", ":")))

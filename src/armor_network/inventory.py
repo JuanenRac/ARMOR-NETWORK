@@ -17,6 +17,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -151,6 +152,7 @@ class Inventory:
         self.baseline_rounds = 0          # rounds with something seen so far; the network is "learned" after BASELINE_ROUNDS, so a first sweep that missed half the houses' devices does not make the rest "new"
         self._saved_ms = -10**15
         self._reported: dict[tuple[str, str, str], int] = {}
+        self.reported: set[str] = set()   # the findings already told, kept on disk so that a restart does not tell them again
         if path is not None:
             self.load()
 
@@ -321,12 +323,16 @@ class Inventory:
             return
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("not an object")
             self.devices = {d["id"]: Device.from_record(d) for d in data.get("devices", [])}
             self.baseline_done = bool(data.get("baseline_done"))
             self.baseline_rounds = int(data.get("baseline_rounds", BASELINE_ROUNDS if self.baseline_done else 0))
             self.log.counter = int(data.get("counter", 0))            # the log may be shared with the internet monitor: it is filled in place
             self.log.events[:] = list(data.get("events", []))
-        except (OSError, ValueError, KeyError, TypeError):
+            self.reported = {item for item in data.get("reported", []) if isinstance(item, str)}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            print("ARMOR_NETWORK=INVENTORY_LOST the saved inventory could not be read: the network is learned again, so what is on it now counts as known", file=sys.stderr)
             self.devices, self.baseline_done, self.baseline_rounds = {}, False, 0    # an unreadable file is a network not learned yet, not a crash
             try:                                                                    # ... but the damaged file is kept aside, not written over
                 self.path.replace(self.path.with_name(f"{self.path.name}.corrupt-{int(time.time())}"))
@@ -339,7 +345,7 @@ class Inventory:
             return False
         if now_ms is not None and not force and 0 <= now_ms - self._saved_ms < SAVE_EVERY_MS:   # a clock set back does not stop the saving
             return False
-        body = {"version": 1, "baseline_done": self.baseline_done, "baseline_rounds": self.baseline_rounds, "counter": self.log.counter, "events": self.log.events,
+        body = {"version": 1, "baseline_done": self.baseline_done, "baseline_rounds": self.baseline_rounds, "counter": self.log.counter, "events": self.log.events, "reported": sorted(self.reported),
                 "devices": [d.to_record() for d in self.devices.values()]}
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

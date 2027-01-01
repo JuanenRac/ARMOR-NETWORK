@@ -70,7 +70,7 @@ class RiskyPorts(unittest.TestCase):
         agent, io, clock = make()
         run(agent, io, clock, turns=8)
         self.assertIn("de:ad:be:ef:00:77:23", {f"{e['device_id']}:{e['port']}" for e in agent.log.events if e["kind"] == "risky_port"})
-        agent._reported_findings.clear()   # as if the port had closed and opened again
+        agent.inventory.reported.clear()   # as if the port had closed and opened again
         agent._findings(io._t0 + 200_000, io.interface())
         self.assertEqual(len([e for e in agent.log.events if e["kind"] == "risky_port" and e["device_id"] == "de:ad:be:ef:00:77"]), 2)
 

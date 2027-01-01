@@ -262,10 +262,6 @@ class DeliveryTests(unittest.TestCase):
             server.server_close()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class InspectTests(unittest.TestCase):
     """Looking at a device's web administration with the login the person gave: asked once, never guessed, never echoed."""
 
@@ -453,3 +449,7 @@ class InspectTests(unittest.TestCase):
         self.assertNotIn("password", results["n1"]["output"].lower().replace("factory login", ""))
         self.assertFalse(results["n2"]["ok"])
         self.assertIn("not on the network", results["n2"]["output"])
+
+
+if __name__ == "__main__":
+    unittest.main()

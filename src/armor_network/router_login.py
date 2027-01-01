@@ -16,6 +16,7 @@ Nothing here has been tried on a real router: the exchanges are written from the
 from __future__ import annotations
 
 import json
+import time
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -94,6 +95,9 @@ def missing_login_reason(sealed_mode: bool, sealed_present: bool, token_present:
     return f"the router password is not stored: set {ROUTER_LOGIN_ENV} or start the program where it can ask for it"
 
 
+READ_LIMIT_S = 30.0
+
+
 # ---- TR-064 -------------------------------------------------------------------------------------------------------------------------------
 
 def tr064_request(action: str, index: int | None = None) -> tuple[bytes, dict[str, str]]:
@@ -139,7 +143,10 @@ def read_tr064(base_url: str, user: str, password: str, http: Callable[..., tupl
     if count is None or not count.isdigit():
         return None
     out: list[dict[str, str]] = []
+    give_up = time.monotonic() + READ_LIMIT_S
     for index in range(min(int(count), MAX_ENTRIES)):
+        if time.monotonic() >= give_up:   # a slow router must not stop the watching: what was read is used
+            break
         body, headers = tr064_request("GetGenericHostEntry", index)
         status, text = http(url, body, headers, user, password)
         if status != 200:

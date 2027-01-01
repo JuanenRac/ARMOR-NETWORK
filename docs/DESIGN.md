@@ -48,6 +48,7 @@ The agent knows the network only through a `NetworkIO`: `SystemIO` (the real mac
 ## What it does not do
 
 * It does not capture packets (no raw sockets, no drivers): it cannot see who talks to whom, and traffic per device or intrusion detection in the strict sense (port scans against the house, attacks) needs the router's counters, its logs or a mirror port. That is a later step and depends on the router.
+* It looks at IPv4 only: neither devices nor the way out to the internet over IPv6 are looked at, so a device that only uses IPv6 does not exist for it.
 * It does not control anything: no blocking of a device, no closing of a port, no change to the router. Marking a device as known is a note on the server.
 * Presence has minutes of lag: a phone that sleeps still answers ARP, and the system keeps a neighbour for a while after it has gone.
 * Every result about what a device is (kind, system, maker) is a guess from an address, some answers and a register.

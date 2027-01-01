@@ -169,13 +169,13 @@ class MqttSenderEdges(unittest.TestCase):
             self.send([b"\x20\x02\x00\x05"])
 
     def test_the_answer_may_come_in_pieces_and_the_message_is_sent_with_the_goodbye(self):
-        fake = self.send([b"\x20\x02", b"\x00\x00"])
-        self.assertEqual(len(fake.sent), 2)
-        self.assertTrue(fake.sent[1].endswith(b"\xe0\x00"))
+        fake = self.send([b"\x20\x02", b"\x00\x00", b"\x40\x02\x00", b"\x01"])
+        self.assertEqual(len(fake.sent), 3)
+        self.assertTrue(fake.sent[2].endswith(b"\xe0\x00"))
 
     def test_a_secure_url_wraps_the_socket_with_a_tls_context_of_1_2_or_more(self):
         plain = FakeSocket([])
-        wrapped = FakeSocket([b"\x20\x02\x00\x00"])
+        wrapped = FakeSocket([b"\x20\x02\x00\x00", b"\x40\x02\x00\x01"])
         context = mock.Mock()
         context.wrap_socket.return_value = wrapped
         with mock.patch.object(mqtt_out.socket, "create_connection", return_value=plain), \
@@ -183,7 +183,7 @@ class MqttSenderEdges(unittest.TestCase):
             mqtt_out.publish("mqtts://broker.local", "armor/x", b"{}")
         self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
         context.wrap_socket.assert_called_once()
-        self.assertEqual(len(wrapped.sent), 2)
+        self.assertEqual(len(wrapped.sent), 3)
 
     def test_a_tls_failure_becomes_a_broker_error(self):
         with mock.patch.object(mqtt_out.socket, "create_connection", side_effect=ssl.SSLError("bad certificate")):
