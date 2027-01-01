@@ -26,7 +26,7 @@ def check_mqtt_url(url: str) -> str:
     """Only `mqtt://host[:port]` or `mqtts://host[:port]`: no login, path or query in the address (the login has its own settings)."""
     parsed = urlparse(url)
     try:
-        parsed.port
+        _ = parsed.port   # reading it checks it
     except ValueError:
         raise ValueError("--mqtt-url has a port that is not one") from None
     if parsed.scheme not in ("mqtt", "mqtts") or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query:
