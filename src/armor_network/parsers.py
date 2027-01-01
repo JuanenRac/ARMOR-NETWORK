@@ -106,7 +106,7 @@ def parse_ping(text: str) -> tuple[float, int | None] | None:
     ttl_match = re.search(r"\bttl[=:]\s*(\d+)", text, re.I)
     if ttl_match is None:
         return None
-    time_match = re.search(r"(?:time|tiempo|temps|zeit|tempo)\s*([=<])\s*(\d+(?:[.,]\d+)?)\s*ms", text, re.I)
+    time_match = re.search(r"([=<])\s*(\d+(?:[.,]\d+)?)\s*ms", text, re.I)   # not by the word before it: every language has its own
     if time_match is None:
         return None
     value = float(time_match.group(2).replace(",", "."))

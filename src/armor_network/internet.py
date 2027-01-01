@@ -192,11 +192,13 @@ class InternetMonitor:
             return
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("not an object")
             self.history = [{"started_ms": int(h["started_ms"]), "ended_ms": int(h["ended_ms"])} for h in data.get("history", [])]
             ongoing, last = data.get("outage_start_ms"), data.get("last_feed_ms")
             if isinstance(ongoing, int) and isinstance(last, int) and last >= ongoing:
                 self.history.append({"started_ms": ongoing, "ended_ms": last})   # the program stopped in the middle of an outage: it counts up to the last thing it knew
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             self.history = []
 
     def save(self, now_ms: int | None = None, force: bool = True) -> bool:

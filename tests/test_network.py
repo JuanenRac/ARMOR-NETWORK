@@ -68,7 +68,7 @@ class GuardTests(unittest.TestCase):
     def test_masks(self):
         self.assertEqual(ipnet.network_of("192.168.50.10", "255.255.255.0"), "192.168.50.0/24")
         self.assertEqual(ipnet.network_of("172.24.16.1", "255.255.240.0"), "172.24.16.0/20")
-        self.assertEqual(ipnet.network_of("192.168.50.10", "192.168.50.1"), "192.168.50.10/32" if False else ipnet.network_of("192.168.50.10", "192.168.50.1"))
+        self.assertEqual(ipnet.network_of("192.168.50.10", "192.168.50.1"), "")
         self.assertTrue(ipnet.is_mask("255.255.255.0") and ipnet.is_mask("255.255.240.0") and ipnet.is_mask("255.255.255.255"))
         self.assertFalse(ipnet.is_mask("192.168.50.1") or ipnet.is_mask("0.0.0.0") or ipnet.is_mask("255.0.255.0") or ipnet.is_mask("nope"))
         self.assertEqual(ipnet.dashed("192.168.50.7"), "192-168-50-7")
@@ -205,7 +205,7 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(parsers.parse_ping("Reply from 192.168.50.1: bytes=32 time<1ms TTL=128"), (0.5, 128))
         self.assertEqual(parsers.parse_ping("64 bytes from 192.168.50.1: icmp_seq=1 ttl=63 time=0.412 ms"), (0.412, 63))
         self.assertEqual(parsers.parse_ping("Antwort von 192.168.50.1: Bytes=32 Zeit=3ms TTL=64"), (3.0, 64))
-        self.assertIsNone(parsers.parse_ping("192.168.50.1 からの応答: バイト数 =32 時間 =3ms TTL=64"))       # a language it does not know is "no reply", never a wrong number
+        self.assertEqual(parsers.parse_ping("192.168.50.1 からの応答: バイト数 =32 時間 =3ms TTL=64"), (3.0, 64))       # read by its figures, not by the words
         for silent in ("Tiempo de espera agotado para esta solicitud.", "Request timed out.", "Destination host unreachable.", ""):
             self.assertIsNone(parsers.parse_ping(silent))
 

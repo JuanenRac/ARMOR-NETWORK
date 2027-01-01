@@ -482,6 +482,7 @@ class SystemIO:
             with _open(location, None, None, None, 1.5) as response:
                 description = response.read(65536).decode("utf-8", "replace")
         except (OSError, URLError, ValueError, http.client.HTTPException):
+            self._locations.pop(gateway, None)   # the router may announce another address next time
             return None
         url = igd.control_url(description, location)
         if url is None:

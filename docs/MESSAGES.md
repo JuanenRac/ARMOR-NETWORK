@@ -23,3 +23,7 @@ One message per node every ten seconds or when something happened; JSON. It is d
 * **`public`** (optional): the public address of the connection and what the service says of it (`city`, `region`, `country`, `org` - the provider and its autonomous system - `timezone`), `checked_ms`, and `changed_ms` when the address was seen to change.
 * **`results`** (optional, at most 16): what the node did with the manual orders the server handed it in the answer to its previous message (`scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, `inspect`), each with the `id` of its order, `ok`, `finished_ms` and, as it applies, `device_id`, `output`, `ports` and `latency_ms`. A result goes out in every message for two minutes, so one lost on the way is not lost. An `inspect` order may carry `auth` (`user`, `password`): the login an administrator kept on the server for that one device, given only to this order; the node uses it once, never stores it and never prints it, and the result's `output` has the password replaced by `***` wherever the page repeated it.
 * The message carries findings and results, never a command: the orders come the other way, in the answer to `POST /api/v1/network/state` (`{"commands": [...]}`, at most four, each handed out once).
+
+## Second DHCP server check
+
+While it is on, `dhcp_check` is `checked` or `not_checked`: with `not_checked` the absence of a `rogue_dhcp` finding says nothing.

@@ -6,6 +6,12 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A saved state file that is not what was written no longer stops the start; losing the inventory is said in the log.
+- What was already told about a risky port or a second DHCP server is not told again after a restart.
+- A message sent by MQTT is acknowledged by the broker (QoS 1); a port out of range is refused at start, and a password sent without TLS is warned about.
+- `ping` is read in every language; reading a slow router stops after 30 seconds, and a router address that stopped answering is looked up again.
+- After a failed delivery the next try is at most a minute away.
+- The network message says when the second DHCP server could not be looked for (`dhcp_check`).
 - README: the network message has 98 conformance vectors, read from the contract.
 - A saved login is not sent when nothing says which machine answers at the address: the node sends an echo first, and says so when it still does not know.
 - The web check of the internet counts only the empty `204` answer of that page: a router with no line that shows its own notice is now an outage.

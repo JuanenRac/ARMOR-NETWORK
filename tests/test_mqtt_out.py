@@ -57,6 +57,7 @@ class Broker:
                     connection.sendall(bytes([0x20, 2, 0, self.code]))
                     if self.code == 0:
                         self.packets.append(read_packet(connection))
+                        connection.sendall(b"\x40\x02\x00\x01")
                         self.packets.append(read_packet(connection))
                 except (OSError, IndexError):
                     pass
@@ -94,7 +95,7 @@ class PacketTests(unittest.TestCase):
 
 
 class BrokerTests(unittest.TestCase):
-    def test_a_message_reaches_the_broker_as_a_qos_zero_publish_with_the_login(self):
+    def test_a_message_reaches_the_broker_as_a_qos_one_publish_with_the_login(self):
         broker = Broker()
         try:
             mqtt_out.publish(f"mqtt://127.0.0.1:{broker.port}", "armor/network/n1/state", b'{"kind":"network"}', "network-node-n1", "pw", "armor-network-n1")
@@ -102,10 +103,10 @@ class BrokerTests(unittest.TestCase):
         finally:
             broker.close()
         kinds = [first for first, _ in broker.packets]
-        self.assertEqual(kinds, [0x10, 0x30, 0xE0])
+        self.assertEqual(kinds, [0x10, 0x32, 0xE0])
         topic_length = int.from_bytes(broker.packets[1][1][:2], "big")
         self.assertEqual(broker.packets[1][1][2:2 + topic_length], b"armor/network/n1/state")
-        self.assertEqual(broker.packets[1][1][2 + topic_length:], b'{"kind":"network"}')
+        self.assertEqual(broker.packets[1][1][4 + topic_length:], b'{"kind":"network"}')
 
     def test_a_refused_login_a_missing_broker_and_a_huge_message_are_errors_not_crashes(self):
         broker = Broker(code=5)
@@ -135,7 +136,7 @@ class CommandLineTests(unittest.TestCase):
         finally:
             broker.close()
         self.assertEqual(code, 0)
-        message = json.loads(broker.packets[1][1][2 + int.from_bytes(broker.packets[1][1][:2], "big"):])
+        message = json.loads(broker.packets[1][1][4 + int.from_bytes(broker.packets[1][1][:2], "big"):])
         self.assertEqual(message["kind"], "network")
 
     def test_a_bad_broker_address_or_a_password_without_a_user_is_a_message_not_a_traceback(self):
