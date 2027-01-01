@@ -30,6 +30,7 @@ BASELINE_ROUNDS = 3        # rounds with something seen before a new device is n
 SAVE_EVERY_MS = 60_000     # how often the inventory is written when nothing happened
 MAX_PORTS = 64
 MAX_SERVICES = 16
+MAX_ADDRESSES = 8          # addresses remembered for one machine (a repeater, a machine with two leases)
 
 
 @dataclass
@@ -61,6 +62,7 @@ class Device:
     ports: dict[int, tuple[str | None, str | None]] = field(default_factory=dict)
     ports_known: bool = False          # the ports have been looked at at least once: from then on a change is an event
     services: list[str] = field(default_factory=list)
+    addresses: dict[str, int] = field(default_factory=dict)   # the addresses this machine answers at, each with the last time it did; `ip` is the one shown
 
     def to_json(self) -> dict:
         """The device as the message has it (ARMOR-COMMON's network schema)."""
@@ -94,14 +96,15 @@ class Device:
 
     def to_record(self) -> dict:
         return {**self.to_json(), "ports_known": self.ports_known, "ports": {str(p): list(v) for p, v in self.ports.items()}, "randomized": self.randomized,
-                "services": list(self.services)}
+                "services": list(self.services), "addresses": dict(self.addresses)}
 
     @staticmethod
     def from_record(record: dict) -> "Device":
         return Device(id=record["id"], ip=record["ip"], mac=record.get("mac"), randomized=bool(record.get("randomized")), vendor=record.get("vendor"), hostname=record.get("hostname"),
                       kind=record.get("kind", "unknown"), os=record.get("os"), online=bool(record.get("online")), first_seen_ms=int(record["first_seen_ms"]),
                       last_seen_ms=int(record["last_seen_ms"]), latency_ms=record.get("latency_ms"),
-                      ports={int(p): (v[0], v[1]) for p, v in record.get("ports", {}).items()}, ports_known=bool(record.get("ports_known")), services=list(record.get("services", [])))
+                      ports={int(p): (v[0], v[1]) for p, v in record.get("ports", {}).items()}, ports_known=bool(record.get("ports_known")), services=list(record.get("services", [])),
+                      addresses={str(ip): int(at) for ip, at in record.get("addresses", {}).items()})
 
 
 class EventLog:
@@ -159,6 +162,15 @@ class Inventory:
         events: list[dict] = []
         by_ip = {device.ip: device for device in self.devices.values()}
         seen: set[str] = set()
+        # The addresses each hardware address answers at in this round: those that answered the echo, or all of them when none did (an old address stays in the ARP table for a long while).
+        heard: dict[str, dict[str, bool]] = {}
+        for obs in observations:
+            if obs.mac:
+                heard.setdefault(obs.mac, {})[obs.ip] = obs.latency_ms is not None
+        alive = {mac: {ip for ip, pinged in ips.items() if pinged} or set(ips) for mac, ips in heard.items()}
+        for known in self.devices.values():
+            for ip in known.addresses:
+                by_ip.setdefault(ip, known)
         for obs in observations:
             device = self._find(obs, by_ip)
             mac = obs.mac
@@ -174,16 +186,25 @@ class Inventory:
                 elif mac and (stray := self.devices.get(f"ip-{dashed(obs.ip)}")) is not None:   # the same machine was also listed by its address alone
                     device = self._adopt_mac(stray, mac)
                 if device.ip != obs.ip:
-                    events.append(self.log.add("ip_changed", now_ms, device_id=device.id, detail=f"{device.ip} to {obs.ip}"))
-                    by_ip.pop(device.ip, None)
-                    device.ip = obs.ip
-                    by_ip[obs.ip] = device
+                    here = alive.get(mac, {obs.ip}) if mac else {obs.ip}
+                    # It changed address only when the one shown stops answering: a machine with two addresses is not moving to and fro.
+                    keeps_old = device.ip in here or (obs.ip in device.addresses and now_ms - device.addresses.get(device.ip, -10**15) <= self.offline_after_ms)
+                    if obs.ip in here and not keeps_old:
+                        events.append(self.log.add("ip_changed", now_ms, device_id=device.id, detail=f"{device.ip} to {obs.ip}"))
+                        by_ip.pop(device.ip, None)
+                        device.addresses.pop(device.ip, None)
+                        device.ip = obs.ip
+                        by_ip[obs.ip] = device
             events += self._conflict(obs, device, now_ms, gateway_ip)
             if not device.online:
                 device.online = True
                 if not learning:
                     events.append(self.log.add("device_online", now_ms, device_id=device.id, detail=f"{device.ip} is back"))
             device.last_seen_ms = now_ms
+            if not obs.mac or obs.ip in alive[obs.mac]:
+                device.addresses[obs.ip] = now_ms
+                while len(device.addresses) > MAX_ADDRESSES:
+                    del device.addresses[min((ip for ip in device.addresses if ip != device.ip), key=device.addresses.__getitem__)]
             if obs.latency_ms is not None:
                 device.latency_ms = obs.latency_ms
             if obs.hostname:
@@ -191,7 +212,7 @@ class Inventory:
             for service in obs.services:
                 if service and service not in device.services and len(device.services) < MAX_SERVICES:
                     device.services.append(service)
-            if obs.ports is not None:
+            if obs.ports is not None and obs.ip == device.ip:
                 events += self._ports(device, obs.ports, now_ms, learning)
             device.os = guess_os(obs.ttl) or device.os
             device.kind = guess_kind(is_gateway=device.ip == gateway_ip, ports=set(device.ports), services=device.services, vendor=device.vendor, hostname=device.hostname,
@@ -291,7 +312,8 @@ class Inventory:
         return len(gone)
 
     def find_by_ip(self, ip: str) -> Device | None:
-        return next((d for d in self.devices.values() if d.ip == ip), None)
+        return (next((d for d in self.devices.values() if d.ip == ip), None)
+                or next((d for d in self.devices.values() if ip in d.addresses), None))
 
     # ---- persistence ------------------------------------------------------------------------------------------------------------------------
     def load(self) -> None:
@@ -315,7 +337,7 @@ class Inventory:
         """Write the inventory. With `now_ms` and no `force` it is written at most once a minute (a memory card does not last for ever); a disk that cannot be written is not the end of the program."""
         if self.path is None:
             return False
-        if now_ms is not None and not force and now_ms - self._saved_ms < SAVE_EVERY_MS:
+        if now_ms is not None and not force and 0 <= now_ms - self._saved_ms < SAVE_EVERY_MS:   # a clock set back does not stop the saving
             return False
         body = {"version": 1, "baseline_done": self.baseline_done, "baseline_rounds": self.baseline_rounds, "counter": self.log.counter, "events": self.log.events,
                 "devices": [d.to_record() for d in self.devices.values()]}

@@ -82,7 +82,7 @@ class Orders(unittest.TestCase):
         agent, io, clock = started()
         calls = []
         io.inspect_web = lambda ip, port, user, password: calls.append((user, password)) or {"ok": True, "output": "looked"}
-        io.arp_table = lambda: {}
+        io.arp_table = lambda: {"192.168.50.50": "aa:aa:aa:aa:aa:aa"}
         agent.log.events.append({"kind": "arp_conflict", "at_ms": clock.now, "detail": "192.168.50.50 claimed by two machines"})
         result = results_of(agent, orders.Order("w1", "inspect", ip="192.168.50.50", mac="aa:aa:aa:aa:aa:aa", user="admin", password="p"))["w1"]
         self.assertEqual(calls, [(None, None)])

@@ -27,14 +27,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
-  <img src="https://img.shields.io/badge/Tests-400%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-411%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.2.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** O scanner, o inventário que diz o que mudou, a verificação da internet, a consulta do endereço público, as ordens do Studio e os acessos selados são testados num computador contra uma rede guionizada (400 testes; cada mensagem é aceite pelo contrato do ARMOR-COMMON), e o programa corre como serviço na bancada de testes do CM5, vigiando a rede real em que a bancada está (um router, os telemóveis e os nós da casa). Não vigiou uma casa inteira durante semanas, só pergunta ao router e nunca o configura, e o que é um dispositivo (o tipo, o sistema, o fabricante) é um palpite. Não captura pacotes: não pode ver quem fala com quem, e o tráfego por dispositivo e a deteção de intrusos em sentido estrito precisam dos contadores do router ou de uma porta espelho, que é um passo posterior.
+**Verificação de honestidade - o que funciona hoje:** O scanner, o inventário que diz o que mudou, a verificação da internet, a consulta do endereço público, as ordens do Studio e os acessos selados são testados num computador contra uma rede guionizada (411 testes; cada mensagem é aceite pelo contrato do ARMOR-COMMON), e o programa corre como serviço na bancada de testes do CM5, vigiando a rede real em que a bancada está (um router, os telemóveis e os nós da casa). Não vigiou uma casa inteira durante semanas, só pergunta ao router e nunca o configura, e o que é um dispositivo (o tipo, o sistema, o fabricante) é um palpite. Não captura pacotes: não pode ver quem fala com quem, e o tráfego por dispositivo e a deteção de intrusos em sentido estrito precisam dos contadores do router ou de uma porta espelho, que é um passo posterior.
 
 ---
 
@@ -46,7 +46,7 @@ GPL-3.0-or-later - see LICENSE
 | Maturidade | Estabelecido |
 | Função | Nó da rede local: o que há na rede, o que mudou, a internet, ordens do Studio |
 | Tecnologia | Python 3.11+, só biblioteca padrão |
-| Testes | 400 (`python -m unittest discover -s tests`) |
+| Testes | 411 (`python -m unittest discover -s tests`) |
 | Contrato | Mensagem `armor/network/<nó>/state`, 118 vetores de conformidade (mensagens e ordens) |
 | Funciona em | Uma máquina da rede a vigiar (Linux, Windows ou macOS); a bancada do CM5 como serviço |
 | Em hardware real | Corre como serviço na bancada CM5, a vigiar a sua rede real (um router, os telemóveis e nós da casa); evidência de bancada, sem registo de medições |
@@ -63,7 +63,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Software | 🟢 | O leitor da rede, o inventário que diz o que mudou, a verificação da internet, a consulta do endereço público e as ordens do Studio funcionam como serviço na bancada de testes CM5. |
-| Testes | 🟢 | Passam 400 testes contra uma rede com guião, e cada mensagem é aceite pelo contrato do ARMOR-COMMON. |
+| Testes | 🟢 | Passam 411 testes contra uma rede com guião, e cada mensagem é aceite pelo contrato do ARMOR-COMMON. |
 | Protocolos e dados | 🟡 | O que um dispositivo é (o tipo, o sistema, o fabricante) é um palpite, e nada captura pacotes: o tráfego por dispositivo e a deteção de intrusões em sentido estrito não estão feitos. |
 | Hardware | 🟡 | Vigia a rede real da bancada de testes CM5 (um router, os telemóveis e os nós da casa), mas não vigiou uma casa inteira durante semanas. |
 | Segurança | 🟠 | Só pergunta ao router e nunca o configura; os acessos selados estão testados no anfitrião e não houve revisão independente. |
@@ -83,7 +83,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **Acessos que se mantêm seguros:** o acesso de uma inspeção viaja selado só para este nó, é enviado só por Digest ou HTTPS (nunca Basic por HTTP simples), só ao dispositivo cujo certificado HTTPS foi visto da primeira vez, e nunca é devolvido em eco.
 * **O lado público:** o endereço público da casa, quem o dá e onde está (um pedido HTTPS a um serviço público fixo de poucos em poucos minutos; `--no-public-info` desliga-o). Com `--dns-name` resolve também o nome com que se chega a casa a partir do exterior e diz se aponta para esse endereço.
 * **Um serviço:** corre como unidade systemd na bancada de testes do CM5 (escrita à mão, veja o guia de uso) e guarda os seus dados na sua própria pasta.
-* **Ainda não:** os contadores do próprio router (tráfego por dispositivo), captura de pacotes, controlar o que quer que seja (bloquear um dispositivo, fechar uma porta, alterar o router) e semanas numa rede real.
+* **Ainda não:** o tráfego por dispositivo, captura de pacotes, controlar o que quer que seja (bloquear um dispositivo, fechar uma porta, alterar o router) e semanas numa rede real.
 
 ## 🧩 Papel no A.R.M.O.R.
 
@@ -122,7 +122,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Uma pergunta na rede que ninguém pediu | `--rogue-dhcp` está desligado por predefinição; ligado, envia uma pergunta DHCP ao endereço de difusão a cada dez minutos e nunca pede um endereço, pelo que nada é atribuído; sem permissão para usar a porta cliente DHCP fica calado e di-lo; `--router-igd` só lê contadores, sem credenciais |
 | Portas abertas de risco passam despercebidas | São assinaladas: 21, 23, 3389, 5900, 6379, 3306, 5432, 7547 e 445 |
 | Ordens do servidor que injetam comandos | Uma lista fechada: `scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, `inspect`; no máximo 4 de cada vez; um id de ordem de letras, dígitos, `_` e `-` (32 no máximo); saída cortada em 2000; MAC verificado; nada passa por uma shell; as ordens chegam na resposta à mensagem do próprio nó, nunca como uma ligação feita ao nó |
-| O login de uma inspeção vaza | Viaja selado só para este nó, apenas por Digest ou HTTPS (nunca Basic em HTTP simples), só para o equipamento cujo certificado HTTPS foi visto da primeira vez, e nunca se repete numa resposta; os logins de fábrica que tenta vêm de uma lista fixa |
+| O login de uma inspeção vaza | Viaja selado só para este nó, apenas por Digest ou HTTPS (nunca Basic em HTTP simples), só para o equipamento cujo certificado HTTPS foi visto da primeira vez, e nunca se repete numa resposta; só tenta o login que recebeu, uma vez, nunca uma lista de palavras-passe |
 | Um pedido que sai de casa | Um pedido HTTPS a um serviço público fixo (`https://ipinfo.io/json` por predefinição) a cada poucos minutos, para o endereço público; `--no-public-info` desliga-o; `--dns-name` verifica ainda que o nome pelo qual se chega à casa aponta para ele |
 
 **O que nunca faz:** configurar o router, capturar pacotes, bloquear um equipamento nem fechar uma porta. O que um equipamento é (o seu tipo, o seu sistema, o seu fabricante) é uma suposição. As notas de segurança estão em [docs/SAFETY.md](docs/SAFETY.md); não houve revisão independente.
@@ -150,6 +150,7 @@ As ordens do Studio (`scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, 
 | `--server-url`  `--ingest-token`  `--mqtt-url`  `--mqtt-user` | - | para onde informa; o token deste nó (o Studio mostra-o) ou o token de ingestão partilhado, nunca escrito num ficheiro |
 | `--data-dir` | armor-network-data | onde o inventário e as quedas ficam entre execuções |
 | `--rogue-dhcp`  `--allow-dhcp IP`  `--router-igd` | off | procura um segundo servidor DHCP (uma pergunta DHCP ao endereço de difusão a cada dez minutos, nada é atribuído; requer permissão para usar a porta cliente DHCP), um servidor DHCP que pertence à rede além do router (repetível), e lê os contadores de tráfego do router por UPnP sem credenciais; o primeiro e o último estão desligados |
+| `--router-login`  `router-seal` | off | perguntar ao router, com um login, os nomes dos seus equipamentos (TR-064 ou OpenWrt, só leitura; o utilizador e a forma de guardar a palavra-passe ficam no ficheiro de `--config`); `router-seal` sela a palavra-passe com o token deste nó |
 | `--config FILE`  `--dhcp-interface IP` | `config.json` in `--data-dir` | um ficheiro com `rogue_dhcp`, `allow_dhcp`, `router_igd` e `dhcp_interface` (há um exemplo em `docs/config.example.json`); tudo está desligado se nada disser e uma bandeira prevalece sobre o ficheiro; o endereço privado desta máquina a que a pergunta DHCP fica ligada |
 | `--validate`  `--no-public-info`  `--public-info-url`  `--dns-name` | - | verifica cada mensagem com o ARMOR-COMMON; a consulta do endereço público (desligá-la, o seu endereço, o nome a verificar) |
 | `--require-tls` | off | recusar arrancar (saída 2) quando o servidor está noutra máquina e o seu endereço é `http://` simples, em vez de apenas avisar; `ARMOR_NETWORK_REQUIRE_TLS=1` faz o mesmo; `https://` e um servidor nesta mesma máquina são sempre aceites |
@@ -161,7 +162,7 @@ Tudo se define com opções da linha de comandos (veja [docs/USAGE.md](docs/USAG
 **Requisitos:** Python 3.11+ (só biblioteca padrão) e uma máquina na rede a vigiar (Linux, Windows ou macOS).
 
 ```powershell
-python -m unittest discover -s tests                                                  # 400 testes: analisadores com amostras reais, a guarda do que se pode sondar, o inventário, a internet, o agente completo contra uma casa com guião
+python -m unittest discover -s tests                                                  # 411 testes: analisadores com amostras reais, a guarda do que se pode sondar, o inventário, a internet, o agente completo contra uma casa com guião
 python -m armor_network scan                                                          # olha para a rede uma vez e imprime-a (só a rede privada desta máquina)
 python -m armor_network watch --server-url http://127.0.0.1:18080 --ingest-token ...  # continua a vigiar e informa o ARMOR-SERVER
 python -m armor_network demo --count 3                                                # uma casa inventada: nenhuma rede é tocada
@@ -173,7 +174,7 @@ Consulte a [utilização](docs/USAGE.md) e o [desenho](docs/DESIGN.md).
 ## 🧪 Testes
 
 ```powershell
-python -m unittest discover -s tests  # 400 testes
+python -m unittest discover -s tests  # 411 testes
 python -I tools/armor_ci_validate.py
 ```
 
@@ -222,7 +223,7 @@ ARMOR-NETWORK/
 │   ├── orders.py seal.py                    ordens do Studio; credenciais seladas
 │   ├── cli.py __main__.py                   scan, watch e demo
 │   └── data/                                oui.tsv.gz, o registo IEEE
-├── tests/                                   400 testes em 25 módulos
+├── tests/                                   411 testes em 26 módulos
 ├── docs/                                    DESIGN, SAFETY, USAGE, MESSAGES
 ├── tools/                                   fetch_oui.py renova o registo de fabricantes; as verificações de CI e o lançador
 ├── images/                                  faixa, ícone e as imagens do README
@@ -250,7 +251,7 @@ ARMOR-NETWORK/
 
 **A seguir**
 
-* Os contadores do próprio router (tráfego por equipamento), a captura de pacotes e semanas numa rede real.
+* O tráfego por equipamento, a captura de pacotes e semanas numa rede real.
 * Controlar algo (bloquear um equipamento, fechar uma porta, mudar o router) não está previsto sem uma revisão de riscos documentada.
 
 ## 🌍 Idiomas

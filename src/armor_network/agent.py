@@ -13,6 +13,7 @@ time, or change anything on any device. It reads.
 from __future__ import annotations
 
 import ipaddress
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, cast
@@ -32,6 +33,7 @@ class NetworkIO(Protocol):
     settle_s: float
 
     def now_ms(self) -> int: ...
+    def monotonic_ms(self) -> int: ...
     def sleep(self, seconds: float) -> None: ...
     def interface(self) -> dict: ...
     def own_name(self) -> str | None: ...
@@ -39,13 +41,13 @@ class NetworkIO(Protocol):
     def poke(self, ips: list[str]) -> None: ...
     def arp_table(self) -> dict[str, str]: ...
     def ping_many(self, ips: list[str]) -> dict[str, tuple[float, int | None]]: ...
-    def scan_ports(self, ip: str, ports: tuple[int, ...]) -> dict[int, tuple[str | None, str | None]]: ...
+    def scan_ports(self, ip: str, ports: tuple[int, ...]) -> dict[int, tuple[str | None, str | None]] | None: ...   # None: nothing answered at all, not even with a refusal
     def discover(self) -> dict[str, dict]: ...
     def resolve(self, ip: str) -> str | None: ...
     def probe_gateway(self, gateway: str) -> bool: ...
     def probe_internet(self) -> list[ProbeResult]: ...
     def traffic(self) -> tuple[int, int] | None: ...
-    def dhcp_offers(self) -> list[dict]: ...
+    def dhcp_offers(self) -> list[dict] | None: ...   # None: the network could not be asked, which is not the same as nobody answering
     def igd_totals(self, gateway: str) -> tuple[int, int] | None: ...
     def public_info(self, url: str) -> dict | None: ...
     def resolve_name(self, name: str) -> list[str]: ...
@@ -104,6 +106,8 @@ class Agent:
         self._done_ids: list[str] = []   # the orders already done: the server offers again one whose result it never got, and it is not done twice
         self._announced: dict[str, dict] = {}
         self._ports_at: dict[str, int] = {}
+        self._silent: set[str] = set()   # addresses whose last port look got no answer at all
+        self._dhcp_unchecked = False
         self._names_tried: dict[str, int] = {}
         self._scan_info: dict | None = None
         self._counters: tuple[int, int, int] | None = None
@@ -111,33 +115,35 @@ class Agent:
 
     # ---- one turn --------------------------------------------------------------------------------------------------------------------------
     def step(self) -> dict | None:
-        """Do what is due now. The message to publish, or None when there is nothing to say yet."""
+        """Do what is due now. The message to publish, or None when there is nothing to say yet.
+        What is due is counted with the monotonic clock, which never goes back; the time of day only dates what is said."""
         now = self.io.now_ms()
+        tick = self.io.monotonic_ms()
         info = self.io.interface()
         events: list[dict] = []
         if self._orders:
             self._do_orders(now, info)
-        if now >= self._next["internet"]:
+        if tick >= self._next["internet"]:
             gateway = info.get("gateway")
             events += self.monitor.feed(now, self.io.probe_gateway(gateway) if gateway else None, self.io.probe_internet())
-            self._next["internet"] = now + self.config.internet_every_s * 1000
-        if self.config.public_info and now >= self._next["public"]:
+            self._next["internet"] = tick + self.config.internet_every_s * 1000
+        if self.config.public_info and tick >= self._next["public"]:
             self._public.update(self.io.public_info(self.config.public_url), now)
             if self.config.dns_name:
                 self._dns_addresses = self.io.resolve_name(self.config.dns_name)[:8]
-            self._next["public"] = now + self.config.public_every_s * 1000
-        if now >= self._next["discovery"]:
+            self._next["public"] = tick + self.config.public_every_s * 1000
+        if tick >= self._next["discovery"]:
             self._announced.update(self.io.discover())
-            self._next["discovery"] = now + self.config.discovery_every_s * 1000
-        if now >= self._next["scan"]:
+            self._next["discovery"] = tick + self.config.discovery_every_s * 1000
+        if tick >= self._next["scan"]:
             events += self._scan(now, info)
-            self._next["scan"] = now + self.config.scan_every_s * 1000
+            self._next["scan"] = tick + self.config.scan_every_s * 1000
         events += self._findings(now, info)
-        if now >= self._next["traffic"]:
-            self._traffic(now, info)
-            self._next["traffic"] = now + self.config.traffic_every_s * 1000
-        if events or now >= self._next["publish"]:
-            self._next["publish"] = now + self.config.publish_every_s * 1000
+        if tick >= self._next["traffic"]:
+            self._traffic(tick, info)
+            self._next["traffic"] = tick + self.config.traffic_every_s * 1000
+        if events or tick >= self._next["publish"]:
+            self._next["publish"] = tick + self.config.publish_every_s * 1000
             self.inventory.save(now, force=bool(events))
             return self.build_message(now, info)
         return None
@@ -190,6 +196,8 @@ class Agent:
             return {"ok": True, "output": self.io.traceroute(order.ip)}
         if order.type == "ports":
             found = self.io.scan_ports(order.ip, PROFILES["standard"])
+            if found is None:
+                return {"ok": False, "output": f"{order.ip} did not answer on any of the {len(PROFILES['standard'])} ports looked at"}
             ports = [{"port": port, "proto": "tcp", **({"service": service[:32]} if service else {}), **({"banner": banner[:80]} if banner else {})}
                      for port, (service, banner) in sorted(found.items())][:64]
             return {"ok": True, "ports": ports, "output": f"{len(ports)} open port(s) of the {len(PROFILES['standard'])} looked at"}
@@ -202,7 +210,13 @@ class Agent:
             elif user is not None:
                 # The login goes only to the machine it belongs to: the address is answered now by the MAC of the device, and no conflict about it is open.
                 seen = self.io.arp_table().get(order.ip)
-                if order.mac and seen and seen != order.mac:
+                if order.mac and not seen:   # the system has not talked to it lately: an echo makes it ask who has that address
+                    self.io.ping_many([order.ip])
+                    seen = self.io.arp_table().get(order.ip)
+                if order.mac and not seen:
+                    user, password = None, None
+                    note = f"\nthe saved login was not used: nothing says which machine answers at {order.ip}"
+                elif order.mac and seen != order.mac:
                     user, password = None, None
                     note = f"\nthe saved login was not used: {order.ip} is answered by {seen}, not by the device it belongs to ({order.mac})"
                 elif any(e.get("kind") == "arp_conflict" and e.get("at_ms", 0) >= self.io.now_ms() - 600_000 and order.ip in str(e.get("detail", "")) for e in self.log.events):
@@ -216,6 +230,7 @@ class Agent:
 
     def _scan(self, now: int, info: dict) -> list[dict]:
         started = self.io.now_ms()
+        tick = self.io.monotonic_ms()
         hosts = self.io.all_hosts()
         self.io.poke(hosts)
         self.io.sleep(self.io.settle_s)
@@ -234,8 +249,8 @@ class Agent:
         own_name = self.io.own_name()
         observations.append(Observation(ip=own_ip, mac=info.get("mac"), latency_ms=0.0, hostname=own_name))
         names_left, ports_left = self.config.max_names_per_step, self.config.max_ports_per_step
-        if self.config.router_login and gateway and now >= self._next["router"]:
-            self._next["router"] = now + self.config.router_every_s * 1000
+        if self.config.router_login and gateway and tick >= self._next["router"]:
+            self._next["router"] = tick + self.config.router_every_s * 1000
             asker = getattr(self.io, "router_names", None)
             listed = asker(gateway) if asker is not None else None
             if listed is not None:
@@ -248,17 +263,24 @@ class Agent:
             if not obs.hostname and self._router_names:
                 obs.hostname = self._router_names.get(obs.ip)
             device = self.inventory.find_by_ip(obs.ip)
-            if not obs.hostname and not (device and device.hostname) and names_left > 0 and obs.ip != own_ip and now - self._names_tried.get(obs.ip, -10**15) > 3_600_000:
+            if not obs.hostname and not (device and device.hostname) and names_left > 0 and obs.ip != own_ip and tick - self._names_tried.get(obs.ip, -10**15) > 3_600_000:
                 names_left -= 1
-                self._names_tried[obs.ip] = now
+                self._names_tried[obs.ip] = tick
                 obs.hostname = self.io.resolve(obs.ip)
             if self.config.no_ports or obs.ip in skip or ports_left <= 0:
                 continue
-            never = device is None or not device.ports_known
-            if never or now - self._ports_at.get(obs.ip, -10**15) >= self.config.ports_every_s * 1000:
+            never = (device is None or not device.ports_known) and obs.ip not in self._silent
+            if never or tick - self._ports_at.get(obs.ip, -10**15) >= self.config.ports_every_s * 1000:
                 ports_left -= 1
-                self._ports_at[obs.ip] = now
-                obs.ports = self.io.scan_ports(obs.ip, PROFILES.get(self.config.profile, PROFILES["quick"]))
+                self._ports_at[obs.ip] = tick
+                found = self.io.scan_ports(obs.ip, PROFILES.get(self.config.profile, PROFILES["quick"]))
+                if found is None and obs.latency_ms is not None:
+                    found = {}   # it answers the echo, so it is there and none of those ports is open
+                if found is None:
+                    self._silent.add(obs.ip)   # asleep or filtered: what is known about its ports stays as it was
+                else:
+                    self._silent.discard(obs.ip)
+                obs.ports = found
         events = self.inventory.observe(now, observations, gateway, mark_offline=self.monitor.gateway_ok is not False)
         self.inventory.forget_old(now)
         self._scan_info = {"last_ms": now, "hosts": min(len(hosts), 1024), "duration_ms": max(0, self.io.now_ms() - started)}
@@ -268,10 +290,18 @@ class Agent:
         """The risky ports that are open and the DHCP servers that should not be there, each told ONCE as an event while it lasts (a finding that goes and comes back is told again).
         A finding is a statement, never an action: nothing is closed or blocked."""
         rogue: list[dict] = []
-        if self.config.rogue_dhcp and now >= self._next["dhcp"]:
-            self._next["dhcp"] = now + self.config.rogue_dhcp_every_s * 1000
+        tick = self.io.monotonic_ms()
+        if self.config.rogue_dhcp and tick >= self._next["dhcp"]:
+            self._next["dhcp"] = tick + self.config.rogue_dhcp_every_s * 1000
             allowed = set(self.config.dhcp_allowed) | ({info["gateway"]} if info.get("gateway") else set())
-            rogue = rogue_dhcp_findings(judge(self.io.dhcp_offers(), allowed))
+            offers = self.io.dhcp_offers()
+            if offers is None:   # it could not look: what was found before is neither confirmed nor withdrawn
+                rogue = list(self._last_rogue)
+                if not self._dhcp_unchecked:
+                    print("ARMOR_NETWORK=DHCP_NOT_CHECKED the DHCP question could not be asked (the DHCP client port needs permission and may be in use)", file=sys.stderr)
+            else:
+                rogue = rogue_dhcp_findings(judge(offers, allowed))
+            self._dhcp_unchecked = offers is None
         elif self.config.rogue_dhcp:
             rogue = [f for f in self._last_rogue]
         self._last_rogue = rogue

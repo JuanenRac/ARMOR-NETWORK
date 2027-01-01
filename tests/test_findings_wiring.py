@@ -206,18 +206,18 @@ class SystemDhcp(unittest.TestCase):
         io = SystemIO(dhcp_local="8.8.8.8")
         io.interface = self.io().interface
         with mock.patch.object(system_io.socket, "socket", side_effect=AssertionError("no socket")):
-            self.assertEqual(io.dhcp_offers(), [])
+            self.assertIsNone(io.dhcp_offers())
 
     def test_an_address_that_is_not_one_asks_nothing(self):
         io = SystemIO(dhcp_local="192.168.0")
         io.interface = self.io().interface
         with mock.patch.object(system_io.socket, "socket", side_effect=AssertionError("no socket")):
-            self.assertEqual(io.dhcp_offers(), [])
+            self.assertIsNone(io.dhcp_offers())
 
-    def test_without_permission_the_answer_is_an_empty_list(self):
+    def test_without_permission_it_says_it_could_not_look(self):
         fake = FakeDhcpSocket([], bind_error=PermissionError("not allowed"))
         with mock.patch.object(system_io.socket, "socket", return_value=fake):
-            self.assertEqual(self.io().dhcp_offers(listen_s=0.2), [])
+            self.assertIsNone(self.io().dhcp_offers(listen_s=0.2))
         self.assertEqual(fake.sent, [])
         self.assertTrue(fake.closed)
 
@@ -225,7 +225,7 @@ class SystemDhcp(unittest.TestCase):
         io = self.io()
         io.interface = lambda: {"name": "eth0", "ip": "192.168.50.10", "cidr": "192.168.50.0/24"}
         with mock.patch.object(system_io.socket, "socket", side_effect=AssertionError("no socket")):
-            self.assertEqual(io.dhcp_offers(), [])
+            self.assertIsNone(io.dhcp_offers())
 
 
 DESCRIPTION = ("<root><device><serviceList><service><serviceType>urn:schemas-upnp-org:service:WANCommonInterfaceConfig:1</serviceType>"

@@ -203,7 +203,7 @@ class InternetMonitor:
         """Write the history. From the checks (`now_ms` given, nothing changed) it is written once a minute, not every few seconds; a disk that cannot be written is not the end of the program."""
         if self.path is None:
             return False
-        if now_ms is not None and not force and now_ms - getattr(self, "_saved_ms", -10**15) < 60_000:
+        if now_ms is not None and not force and 0 <= now_ms - getattr(self, "_saved_ms", -10**15) < 60_000:   # a clock set back does not stop the saving
             return False
         body = {"version": 1, "history": self.history, "outage_start_ms": self._outage_start_ms, "last_feed_ms": self._last_feed_ms}
         try:

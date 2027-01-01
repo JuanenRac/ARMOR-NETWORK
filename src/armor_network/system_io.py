@@ -221,24 +221,30 @@ class SystemIO:
         return found
 
     # ---- what each one offers ----------------------------------------------------------------------------------------------------------------
-    def scan_ports(self, ip: str, ports: tuple[int, ...], timeout: float = 0.6) -> dict[int, tuple[str | None, str | None]]:
-        """The open TCP ports of one device with the service each is known for and what it says. Twelve connections at a time at most, and only to a private address."""
+    def scan_ports(self, ip: str, ports: tuple[int, ...], timeout: float = 0.6) -> dict[int, tuple[str | None, str | None]] | None:
+        """The open TCP ports of one device with the service each is known for and what it says. Twelve connections at a time at most, and only to a private address.
+        None when no port was open and none was refused either: a device that says nothing has not said that its ports are closed."""
         if not is_private_address(ip):
             return {}
 
         def probe(port: int):
             try:
                 with socket.create_connection((ip, port), timeout=timeout) as sock:
-                    return port, self._banner(sock, ip, port)
+                    return port, True, self._banner(sock, ip, port)
+            except ConnectionRefusedError:
+                return port, False, None
             except OSError:
                 return None
         found: dict[int, tuple[str | None, str | None]] = {}
+        answered = False
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
             for result in pool.map(probe, ports):
                 if result is not None:
-                    port, banner = result
-                    found[port] = (service_name(port), banner)
-        return found
+                    port, is_open, banner = result
+                    answered = True
+                    if is_open:
+                        found[port] = (service_name(port), banner)
+        return found if answered or not ports else None
 
     @staticmethod
     def _banner(sock: socket.socket, ip: str, port: int) -> str | None:
@@ -372,9 +378,11 @@ class SystemIO:
         def web():
             start = time.perf_counter()
             try:
-                request = Request("http://connectivitycheck.gstatic.com/generate_204", headers={"User-Agent": "armor-network"})
+                url = "http://connectivitycheck.gstatic.com/generate_204"
+                request = Request(url, headers={"User-Agent": "armor-network"})
                 with urlopen(request, timeout=timeout + 1) as response:  # noqa: S310 - a fixed address
-                    ok = response.status in (200, 204)
+                    # Only the empty answer of that very page counts: a router with no line often shows its own notice (a 200, or a redirect to it) to every request.
+                    ok = response.status == 204 and response.geturl() == url
                 return ProbeResult("connectivitycheck.gstatic.com", "http", ok, (time.perf_counter() - start) * 1000 if ok else None)
             except (OSError, URLError, ValueError, http.client.HTTPException):
                 return ProbeResult("connectivitycheck.gstatic.com", "http", False)
@@ -411,25 +419,26 @@ class SystemIO:
         return inspect_web(ip, port, user, password)
 
     # ---- how much goes through -------------------------------------------------------------------------------------------------------------------
-    def dhcp_offers(self, listen_s: float = 4.0) -> list[dict]:
+    def dhcp_offers(self, listen_s: float = 4.0) -> list[dict] | None:
         """One DHCPDISCOVER on the broadcast address and the offers that come back. It binds the DHCP client port, which needs permission on most systems (and is taken while a DHCP
-        client runs): when it cannot, the answer is an empty list, never an error. The offers are never answered with a request, so no address is leased."""
+        client runs): when it cannot, the answer is None (not looked), never an error; an empty list means it asked and nobody offered. The offers are never answered with a request, so no
+        address is leased."""
         info = self.interface()
         mac = normalize_mac(str(info.get("mac") or ""))
         if not mac:
-            return []
+            return None
         local = self._dhcp_local or str(info.get("ip") or "")
         if not is_private_address(local):
-            return []
+            return None
         try:
             local = str(ipaddress.ip_address(local))   # the address the socket is tied to is always a parsed private address, never an empty text (which would mean every interface)
         except ValueError:
-            return []
+            return None
         xid = int.from_bytes(os.urandom(4), "big")
         try:
             packet = rogue_dhcp.build_discover(bytes.fromhex(mac.replace(":", "")), xid)
         except ValueError:
-            return []
+            return None
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         offers: list[dict] = []
         try:
@@ -459,7 +468,7 @@ class SystemIO:
                 if offer is not None and is_private_address(offer["server"]):
                     offers.append(offer)
         except OSError:
-            return offers
+            return offers or None
         finally:
             sock.close()
         return offers
@@ -507,3 +516,6 @@ class SystemIO:
 
     def all_hosts(self) -> list[str]:
         return hosts_of(self.interface()["cidr"])
+
+    def monotonic_ms(self) -> int:
+        return int(time.monotonic() * 1000)
