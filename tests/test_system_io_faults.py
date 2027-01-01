@@ -70,6 +70,7 @@ class InternetProbeFaults(unittest.TestCase):
     def test_a_page_that_answers_204_is_a_good_probe_with_a_latency(self) -> None:
         response = mock.MagicMock()
         response.__enter__.return_value.status = 204
+        response.__enter__.return_value.geturl.return_value = "http://connectivitycheck.gstatic.com/generate_204"
         with mock.patch.object(socket, "create_connection", side_effect=OSError("down")), mock.patch.object(socket, "socket", BrokenSocket), \
                 mock.patch.object(system_io, "urlopen", return_value=response):
             web = SystemIO().probe_internet(timeout=0.01)[3]
@@ -184,18 +185,18 @@ class DhcpQuestionFaults(unittest.TestCase):
     def test_an_interface_without_a_mac_asks_nothing(self) -> None:
         for mac in ("", None, "not a mac", "aa:bb"):
             with self.subTest(mac=mac):
-                self.assertEqual(self.offers({"mac": mac, "ip": "192.168.50.50", "name": "eth0"}), [])
+                self.assertIsNone(self.offers({"mac": mac, "ip": "192.168.50.50", "name": "eth0"}))
 
     def test_an_address_that_is_not_private_asks_nothing(self) -> None:
-        self.assertEqual(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "8.8.8.8", "name": "eth0"}), [])
-        self.assertEqual(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "192.168.50.50", "name": "eth0"}, dhcp_local="1.1.1.1"), [])
-        self.assertEqual(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "", "name": "eth0"}), [])
+        self.assertIsNone(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "8.8.8.8", "name": "eth0"}))
+        self.assertIsNone(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "192.168.50.50", "name": "eth0"}, dhcp_local="1.1.1.1"))
+        self.assertIsNone(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "", "name": "eth0"}))
 
     def test_a_discover_that_cannot_be_built_asks_nothing(self) -> None:
         with mock.patch.object(rogue_dhcp, "build_discover", side_effect=ValueError("bad mac")):
-            self.assertEqual(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "192.168.50.50", "name": "eth0"}), [])
+            self.assertIsNone(self.offers({"mac": "aa:bb:cc:00:00:01", "ip": "192.168.50.50", "name": "eth0"}))
 
-    def test_a_port_that_cannot_be_bound_is_an_empty_list_and_the_socket_is_closed(self) -> None:
+    def test_a_port_that_cannot_be_bound_is_not_a_look_and_the_socket_is_closed(self) -> None:
         class Refusing:
             closed = False
 
@@ -216,7 +217,7 @@ class DhcpQuestionFaults(unittest.TestCase):
 
         io = SystemIO()
         with mock.patch.object(SystemIO, "interface", return_value={"mac": "aa:bb:cc:00:00:01", "ip": "192.168.50.50", "name": "eth0"}), mock.patch.object(socket, "socket", Refusing):
-            self.assertEqual(io.dhcp_offers(listen_s=0.01), [])
+            self.assertIsNone(io.dhcp_offers(listen_s=0.01))
         self.assertTrue(Refusing.closed)
 
     def test_offers_from_a_server_outside_the_private_ranges_are_dropped(self) -> None:

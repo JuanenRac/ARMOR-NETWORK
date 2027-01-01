@@ -83,7 +83,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **Acessos que se mantêm seguros:** o acesso de uma inspeção viaja selado só para este nó, é enviado só por Digest ou HTTPS (nunca Basic por HTTP simples), só ao dispositivo cujo certificado HTTPS foi visto da primeira vez, e nunca é devolvido em eco.
 * **O lado público:** o endereço público da casa, quem o dá e onde está (um pedido HTTPS a um serviço público fixo de poucos em poucos minutos; `--no-public-info` desliga-o). Com `--dns-name` resolve também o nome com que se chega a casa a partir do exterior e diz se aponta para esse endereço.
 * **Um serviço:** corre como unidade systemd na bancada de testes do CM5 (escrita à mão, veja o guia de uso) e guarda os seus dados na sua própria pasta.
-* **Ainda não:** os contadores do próprio router (tráfego por dispositivo), captura de pacotes, controlar o que quer que seja (bloquear um dispositivo, fechar uma porta, alterar o router) e semanas numa rede real.
+* **Ainda não:** o tráfego por dispositivo, captura de pacotes, controlar o que quer que seja (bloquear um dispositivo, fechar uma porta, alterar o router) e semanas numa rede real.
 
 ## 🧩 Papel no A.R.M.O.R.
 
@@ -122,7 +122,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Uma pergunta na rede que ninguém pediu | `--rogue-dhcp` está desligado por predefinição; ligado, envia uma pergunta DHCP ao endereço de difusão a cada dez minutos e nunca pede um endereço, pelo que nada é atribuído; sem permissão para usar a porta cliente DHCP fica calado e di-lo; `--router-igd` só lê contadores, sem credenciais |
 | Portas abertas de risco passam despercebidas | São assinaladas: 21, 23, 3389, 5900, 6379, 3306, 5432, 7547 e 445 |
 | Ordens do servidor que injetam comandos | Uma lista fechada: `scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, `inspect`; no máximo 4 de cada vez; um id de ordem de letras, dígitos, `_` e `-` (32 no máximo); saída cortada em 2000; MAC verificado; nada passa por uma shell; as ordens chegam na resposta à mensagem do próprio nó, nunca como uma ligação feita ao nó |
-| O login de uma inspeção vaza | Viaja selado só para este nó, apenas por Digest ou HTTPS (nunca Basic em HTTP simples), só para o equipamento cujo certificado HTTPS foi visto da primeira vez, e nunca se repete numa resposta; os logins de fábrica que tenta vêm de uma lista fixa |
+| O login de uma inspeção vaza | Viaja selado só para este nó, apenas por Digest ou HTTPS (nunca Basic em HTTP simples), só para o equipamento cujo certificado HTTPS foi visto da primeira vez, e nunca se repete numa resposta; só tenta o login que recebeu, uma vez, nunca uma lista de palavras-passe |
 | Um pedido que sai de casa | Um pedido HTTPS a um serviço público fixo (`https://ipinfo.io/json` por predefinição) a cada poucos minutos, para o endereço público; `--no-public-info` desliga-o; `--dns-name` verifica ainda que o nome pelo qual se chega à casa aponta para ele |
 
 **O que nunca faz:** configurar o router, capturar pacotes, bloquear um equipamento nem fechar uma porta. O que um equipamento é (o seu tipo, o seu sistema, o seu fabricante) é uma suposição. As notas de segurança estão em [docs/SAFETY.md](docs/SAFETY.md); não houve revisão independente.
@@ -150,6 +150,7 @@ As ordens do Studio (`scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, 
 | `--server-url`  `--ingest-token`  `--mqtt-url`  `--mqtt-user` | - | para onde informa; o token deste nó (o Studio mostra-o) ou o token de ingestão partilhado, nunca escrito num ficheiro |
 | `--data-dir` | armor-network-data | onde o inventário e as quedas ficam entre execuções |
 | `--rogue-dhcp`  `--allow-dhcp IP`  `--router-igd` | off | procura um segundo servidor DHCP (uma pergunta DHCP ao endereço de difusão a cada dez minutos, nada é atribuído; requer permissão para usar a porta cliente DHCP), um servidor DHCP que pertence à rede além do router (repetível), e lê os contadores de tráfego do router por UPnP sem credenciais; o primeiro e o último estão desligados |
+| `--router-login`  `router-seal` | off | perguntar ao router, com um login, os nomes dos seus equipamentos (TR-064 ou OpenWrt, só leitura; o utilizador e a forma de guardar a palavra-passe ficam no ficheiro de `--config`); `router-seal` sela a palavra-passe com o token deste nó |
 | `--config FILE`  `--dhcp-interface IP` | `config.json` in `--data-dir` | um ficheiro com `rogue_dhcp`, `allow_dhcp`, `router_igd` e `dhcp_interface` (há um exemplo em `docs/config.example.json`); tudo está desligado se nada disser e uma bandeira prevalece sobre o ficheiro; o endereço privado desta máquina a que a pergunta DHCP fica ligada |
 | `--validate`  `--no-public-info`  `--public-info-url`  `--dns-name` | - | verifica cada mensagem com o ARMOR-COMMON; a consulta do endereço público (desligá-la, o seu endereço, o nome a verificar) |
 | `--require-tls` | off | recusar arrancar (saída 2) quando o servidor está noutra máquina e o seu endereço é `http://` simples, em vez de apenas avisar; `ARMOR_NETWORK_REQUIRE_TLS=1` faz o mesmo; `https://` e um servidor nesta mesma máquina são sempre aceites |
@@ -250,7 +251,7 @@ ARMOR-NETWORK/
 
 **A seguir**
 
-* Os contadores do próprio router (tráfego por equipamento), a captura de pacotes e semanas numa rede real.
+* O tráfego por equipamento, a captura de pacotes e semanas numa rede real.
 * Controlar algo (bloquear um equipamento, fechar uma porta, mudar o router) não está previsto sem uma revisão de riscos documentada.
 
 ## 🌍 Idiomas

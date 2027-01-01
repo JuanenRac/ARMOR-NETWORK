@@ -83,7 +83,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * **Logins, die sicher bleiben:** der Login einer Prüfung reist nur für diesen Knoten versiegelt, wird nur per Digest oder HTTPS gesendet (nie Basic über Klartext-HTTP), nur an das Gerät, dessen HTTPS-Zertifikat beim ersten Mal gesehen wurde, und nie zurückgespiegelt.
 * **Die öffentliche Seite:** die öffentliche Adresse des Hauses, wer sie liefert und wo sie liegt (alle paar Minuten eine HTTPS-Anfrage an einen festen öffentlichen Dienst; `--no-public-info` schaltet sie ab). Mit `--dns-name` löst er außerdem den Namen auf, unter dem das Haus von außen erreichbar ist, und meldet, ob er auf diese Adresse zeigt.
 * **Ein Dienst:** er läuft als systemd-Einheit am CM5-Testaufbau (von Hand geschrieben, siehe die Anleitung) und hält seine Daten in einem eigenen Ordner.
-* **Noch nicht:** die Zähler des Routers selbst (Verkehr je Gerät), Paketmitschnitt, irgendetwas steuern (ein Gerät sperren, einen Port schließen, den Router ändern) und Wochen in einem echten Netzwerk.
+* **Noch nicht:** Verkehr je Gerät, Paketmitschnitt, irgendetwas steuern (ein Gerät sperren, einen Port schließen, den Router ändern) und Wochen in einem echten Netzwerk.
 
 ## 🧩 Rolle in A.R.M.O.R.
 
@@ -122,7 +122,7 @@ Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echt
 | Eine Frage im Netz, die niemand gestellt hat | `--rogue-dhcp` ist standardmäßig aus; eingeschaltet sendet es alle zehn Minuten eine DHCP-Frage an die Broadcast-Adresse und fordert nie eine Adresse an, es wird also nichts vergeben; ohne Erlaubnis für den DHCP-Client-Port bleibt es stumm und sagt es; `--router-igd` liest nur Zähler, ohne Login |
 | Riskante offene Ports bleiben unbemerkt | Sie werden markiert: 21, 23, 3389, 5900, 6379, 3306, 5432, 7547 und 445 |
 | Aufträge vom Server, die Befehle einschleusen | Eine geschlossene Liste: `scan_now`, `ping`, `traceroute`, `wake`, `ports`, `http`, `inspect`; höchstens 4 gleichzeitig; eine Auftrags-ID aus Buchstaben, Ziffern, `_` und `-` (höchstens 32); Ausgabe bei 2000 gekappt; MAC geprüft; nichts läuft über eine Shell; Aufträge kommen in der Antwort auf die eigene Nachricht des Knotens, nie als Verbindung zum Knoten |
-| Das Login einer Inspektion gelangt nach außen | Es reist nur für diesen Knoten versiegelt, nur über Digest oder HTTPS (nie Basic über einfaches HTTP), nur zum Gerät, dessen HTTPS-Zertifikat beim ersten Mal gesehen wurde, und wird nie in einer Antwort wiederholt; die Werkslogins, die es probiert, stammen aus einer festen Liste |
+| Das Login einer Inspektion gelangt nach außen | Es reist nur für diesen Knoten versiegelt, nur über Digest oder HTTPS (nie Basic über einfaches HTTP), nur zum Gerät, dessen HTTPS-Zertifikat beim ersten Mal gesehen wurde, und wird nie in einer Antwort wiederholt; probiert wird nur das eine mitgegebene Login, einmal, nie eine Passwortliste |
 | Eine Anfrage, die das Haus verlässt | Eine HTTPS-Anfrage an einen festen öffentlichen Dienst (standardmäßig `https://ipinfo.io/json`) alle paar Minuten für die öffentliche Adresse; `--no-public-info` schaltet sie ab; `--dns-name` prüft zusätzlich, dass der Name, unter dem das Haus erreichbar ist, darauf zeigt |
 
 **Was es nie tut:** den Router konfigurieren, Pakete mitschneiden, ein Gerät sperren oder einen Port schließen. Was ein Gerät ist (Art, System, Hersteller), ist eine Vermutung. Die Sicherheitshinweise stehen in [docs/SAFETY.md](docs/SAFETY.md); eine unabhängige Prüfung gab es nicht.
@@ -150,6 +150,7 @@ Die Aufträge aus Studio (`scan_now`, `ping`, `traceroute`, `wake`, `ports`, `ht
 | `--server-url`  `--ingest-token`  `--mqtt-url`  `--mqtt-user` | - | wohin gemeldet wird; das Token dieses Knotens (Studio zeigt es) oder das gemeinsame Ingest-Token, nie in eine Datei geschrieben |
 | `--data-dir` | armor-network-data | wo Inventar und Ausfälle zwischen Läufen liegen |
 | `--rogue-dhcp`  `--allow-dhcp IP`  `--router-igd` | off | sucht einen zweiten DHCP-Server (alle zehn Minuten eine DHCP-Frage an die Broadcast-Adresse, es wird nichts vergeben; braucht die Erlaubnis, den DHCP-Client-Port zu nutzen), einen DHCP-Server, der neben dem Router ins Netz gehört (wiederholbar), und liest die Verkehrszähler des Routers über UPnP ohne Login; der erste und der letzte sind aus |
+| `--router-login`  `router-seal` | off | den Router mit einem Login nach den Namen seiner Geräte fragen (TR-064 oder OpenWrt, nur lesend; Benutzer und Aufbewahrung des Passworts stehen in der Datei von `--config`); `router-seal` versiegelt das Passwort mit dem Token dieses Knotens |
 | `--config FILE`  `--dhcp-interface IP` | `config.json` in `--data-dir` | eine Datei mit `rogue_dhcp`, `allow_dhcp`, `router_igd` und `dhcp_interface` (ein Beispiel steht in `docs/config.example.json`); alles ist aus, wenn sie nichts sagt, und eine Option überstimmt die Datei; die private Adresse dieses Rechners, an die die DHCP-Frage gebunden ist |
 | `--validate`  `--no-public-info`  `--public-info-url`  `--dns-name` | - | jede Nachricht gegen ARMOR-COMMON prüfen; die Abfrage der öffentlichen Adresse (abschalten, ihre Adresse, der zu prüfende Name) |
 | `--require-tls` | off | den Start verweigern (Exit 2), wenn der Server auf einem anderen Rechner liegt und seine Adresse nur `http://` ist, statt nur zu warnen; `ARMOR_NETWORK_REQUIRE_TLS=1` bewirkt dasselbe; `https://` und ein Server auf demselben Rechner werden immer akzeptiert |
@@ -250,7 +251,7 @@ ARMOR-NETWORK/
 
 **Als Nächstes**
 
-* Die eigenen Zähler des Routers (Verkehr je Gerät), Paketmitschnitt und Wochen in einem echten Netz.
+* Verkehr je Gerät, Paketmitschnitt und Wochen in einem echten Netz.
 * Etwas zu steuern (ein Gerät sperren, einen Port schließen, den Router ändern) ist ohne dokumentierte Risikoprüfung nicht geplant.
 
 ## 🌍 Sprachen

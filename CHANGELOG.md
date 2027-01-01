@@ -7,6 +7,13 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - README: the network message has 98 conformance vectors, read from the contract.
+- A saved login is not sent when nothing says which machine answers at the address: the node sends an echo first, and says so when it still does not know.
+- The web check of the internet counts only the empty `204` answer of that page: a router with no line that shows its own notice is now an outage.
+- A machine that answers at two addresses no longer raises `ip_changed` at every sweep; a change is told when the address shown stops answering.
+- A device that answers neither the echo nor any port keeps what was known about its ports, so falling asleep is not "ports closed" and waking up is not "ports opened".
+- A second DHCP server check that could not be made is no longer taken as "no server": what had been found stays and the log says `DHCP_NOT_CHECKED`.
+- The watch keeps going when the time of day is set back: what is due is counted with the monotonic clock.
+- Documentation and README: what is sent and what leaves the house, MQTT, the router options, the number of vectors and the claim about factory logins (none are tried) now match the program.
 
 ### Changed
 

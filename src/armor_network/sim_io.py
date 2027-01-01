@@ -103,6 +103,9 @@ class SimIO:
     def now_ms(self) -> int:
         return self._clock()
 
+    def monotonic_ms(self) -> int:
+        return self._clock()   # the script has one clock; a test of a clock that goes back gives its own
+
     def sleep(self, seconds: float) -> None:
         pass
 
