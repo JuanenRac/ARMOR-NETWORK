@@ -4,12 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-### Added
+## [0.2.4] - Network checks and fixes
 
 - The login to the router keeps the certificate shown the first time over https and refuses another one before anything is sent, so a router with a certificate of its own can be used without plain http (`router_pin_certificate`, on by default).
-
-### Fixed
-
 - A saved state file that is not what was written no longer stops the start; losing the inventory is said in the log.
 - What was already told about a risky port or a second DHCP server is not told again after a restart.
 - A message sent by MQTT is acknowledged by the broker (QoS 1); a port out of range is refused at start, and a password sent without TLS is warned about.
@@ -24,9 +21,6 @@ All notable changes to this project are documented here.
 - A second DHCP server check that could not be made is no longer taken as "no server": what had been found stays and the log says `DHCP_NOT_CHECKED`.
 - The watch keeps going when the time of day is set back: what is due is counted with the monotonic clock.
 - Documentation and README: what is sent and what leaves the house, MQTT, the router options, the number of vectors and the claim about factory logins (none are tried) now match the program.
-
-### Changed
-
 - The test counts and figures of the README match what runs now.
 
 ## [0.2.3] - Camera certificates and order PIN kept on real installations
