@@ -305,6 +305,15 @@ class _PinnedHandler(HTTPSHandler):
         return self.do_open(self._connection, req, context=self._context)
 
 
+def pinned_handler(ip: str, port: int) -> HTTPSHandler:
+    """For a machine of the house with a certificate of its own: any certificate is taken the first time and only that one afterwards, checked before anything is sent."""
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return _PinnedHandler(context, ip, port)
+
+
 def _open(url: str, user: str | None, password: str | None, context: ssl.SSLContext | None, timeout: float, pin: tuple[str, int] | None = None):
     """One GET, with the login when there is one (Basic or Digest, whichever the device asks for). With `pin` (ip, port) the certificate is checked in the same connection that carries the login."""
     from urllib.request import BaseHandler, HTTPBasicAuthHandler, HTTPDigestAuthHandler, HTTPPasswordMgrWithDefaultRealm, build_opener

@@ -2,5 +2,6 @@
   "rogue_dhcp": false,
   "allow_dhcp": [],
   "router_igd": false,
+  "router_pin_certificate": true,
   "dhcp_interface": ""
 }

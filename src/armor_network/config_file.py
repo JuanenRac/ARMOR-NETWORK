@@ -13,6 +13,7 @@ Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-
       "router_user": "",          the user of the router
       "router_url": "",           the base address of the router (default: the gateway; http://<gateway>:49000 for tr064, https://<gateway> for openwrt); always a private address
       "router_allow_plain_http": false,   let the OpenWrt login (which sends the password) go over plain http, on a network you trust
+      "router_pin_certificate": true,     over https, keep the certificate the router shows the first time and refuse any other (false: only one the system trusts)
       "router_credential": "ask", "ask" (not stored: read from ARMOR_ROUTER_PASSWORD or asked at each start) or "sealed" (stored below, sealed with this node's token)
       "router_credential_sealed": ""   the sealed password, made with `armor-network router-seal`
     }
@@ -47,6 +48,7 @@ class FileSettings:
     router_user: str = ""
     router_url: str = ""
     router_allow_plain_http: bool = False
+    router_pin_certificate: bool = True
     router_credential: str = "ask"
     router_credential_sealed: str = ""
 
@@ -59,11 +61,11 @@ def parse(text: str) -> FileSettings:
     if not isinstance(document, dict):
         raise ConfigFileError("the file must hold one JSON object")
     unknown = sorted(set(document) - {"rogue_dhcp", "allow_dhcp", "router_igd", "dhcp_interface", "router_login", "router_kind", "router_user", "router_url",
-                                      "router_allow_plain_http", "router_credential", "router_credential_sealed"})
+                                      "router_allow_plain_http", "router_pin_certificate", "router_credential", "router_credential_sealed"})
     if unknown:
         raise ConfigFileError(f"unknown key {unknown[0]!r}")
     settings = FileSettings()
-    for key in ("rogue_dhcp", "router_igd", "router_login", "router_allow_plain_http"):
+    for key in ("rogue_dhcp", "router_igd", "router_login", "router_allow_plain_http", "router_pin_certificate"):
         if key in document:
             if not isinstance(document[key], bool):
                 raise ConfigFileError(f"{key} must be true or false")

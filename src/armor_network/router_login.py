@@ -11,6 +11,8 @@ The credential. Nothing here ever keeps it in clear text on disk:
   * "sealed": stored in the settings file sealed with this node's own token (the construction of seal.py), so it only opens where that token is; a changed or foreign seal opens nothing.
 The password is never printed, logged or put in a message. Over plain http only TR-064 may be used, because its digest login does not send the password; the OpenWrt login does send it, so
 it needs https, or an explicit `router_allow_plain_http` on a network the owner trusts (off by default).
+Over https a router almost always shows a certificate of its own: the one seen the first time is kept and any other is refused before the login is sent (`router_pin_certificate`,
+on by default; off, only a certificate the system trusts is accepted).
 Nothing here has been tried on a real router: the exchanges are written from the public descriptions of the two interfaces and tested against stand-ins.
 """
 from __future__ import annotations
@@ -46,6 +48,7 @@ class RouterLogin:
     user: str
     password: str = ""
     allow_plain_http: bool = False
+    pin_certificate: bool = True   # over https, the certificate seen the first time is the only one accepted afterwards
 
     def __repr__(self) -> str:   # the password never appears in a message, a log or a traceback
         return f"RouterLogin(kind={self.kind!r}, url={self.url!r}, user={self.user!r}, password={'set' if self.password else 'unset'})"
