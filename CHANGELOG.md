@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- The login to the router keeps the certificate shown the first time over https and refuses another one before anything is sent, so a router with a certificate of its own can be used without plain http (`router_pin_certificate`, on by default).
+
 ### Fixed
 
 - A saved state file that is not what was written no longer stops the start; losing the inventory is said in the log.

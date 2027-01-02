@@ -12,7 +12,7 @@ What leaves the private range is the internet check, four probes every few secon
 
 An ICMP echo; a one-byte UDP datagram to port 9 (so the system resolves the address); a TCP connection to a list of ports (17, or 44), each closed as soon as what it says is read (at most a few hundred bytes; for a web port, a minimal `GET /`); the multicast questions of mDNS and SSDP and one request to the description a UPnP device publishes (a page of at most 16 kB, only from the address that announced it); a NetBIOS name request; a reverse DNS lookup. That is all a sweep sends: no password, no login, no exploit, no fuzzing, no attempt to change anything on a device.
 
-Three things are added only when the owner turns them on: one DHCP question on the broadcast address every ten minutes (`--rogue-dhcp`), a read of the traffic counters of the router over UPnP with no login (`--router-igd`), and a login to the router, with the user and password the owner gave, that only reads the names of its devices (`--router-login`). A login to a device happens only in an `inspect` order, described below.
+Three things are added only when the owner turns them on: one DHCP question on the broadcast address every ten minutes (`--rogue-dhcp`), a read of the traffic counters of the router over UPnP with no login (`--router-igd`), and a login to the router, with the user and password the owner gave, that only reads the names of its devices (`--router-login`). Over https that login keeps the certificate the router shows the first time and sends nothing to another one (`router_pin_certificate`, on by default). A login to a device happens only in an `inspect` order, described below.
 
 ## What leaves the house, and what comes in
 

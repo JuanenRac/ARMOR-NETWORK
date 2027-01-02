@@ -12,6 +12,8 @@ range for anything but that check (`check_scan_range`), and reads at most a few 
 from __future__ import annotations
 
 import concurrent.futures
+import dataclasses
+import functools
 import http.client
 import ipaddress
 import os
@@ -21,6 +23,7 @@ import sys
 import threading
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import HTTPDigestAuthHandler, HTTPPasswordMgrWithDefaultRealm, Request, build_opener, urlopen
 
 from . import dnswire, igd, parsers, rogue_dhcp, router_login
@@ -28,7 +31,7 @@ from .internet import ProbeResult
 from .ipnet import MAX_HOSTS, check_scan_range, hosts_of, is_private_address, network_of
 from .neighbors import in_network, parse_arp_windows, parse_ip_neigh, parse_proc_net_arp
 from .oui import normalize_mac
-from .orders import _open, fetch_public_info, http_look, inspect_web, resolve_dns_name, send_magic_packet
+from .orders import PinChanged, PinUnavailable, _open, fetch_public_info, http_look, inspect_web, pinned_handler, resolve_dns_name, send_magic_packet
 from .services import clean_banner, parse_http, service_name
 
 INTERFACE_REFRESH_S = 60.0   # the address, network and router of this machine are read again this often: a lease renewed or a cable moved must not stay wrong for ever
@@ -85,19 +88,27 @@ def run(command: list[str], timeout: float = 6.0) -> str:
     return done.stdout.decode("oem" if WINDOWS else "utf-8", "replace")
 
 
-def _router_http(url: str, body: bytes, headers: dict[str, str], user: str | None, password: str | None) -> tuple[int, str]:
+def _router_http(url: str, body: bytes, headers: dict[str, str], user: str | None, password: str | None, pin: bool = False) -> tuple[int, str]:
     """One POST to the router; (0, "") when it does not answer. With a user the login is HTTP digest (TR-064), which does not send the password. Answers are cut at 64 KiB."""
-    opener = build_opener()
+    handlers: list = []
     if user is not None and password is not None:
         manager = HTTPPasswordMgrWithDefaultRealm()
         manager.add_password(None, url, user, password)
-        opener = build_opener(HTTPDigestAuthHandler(manager))
+        handlers.append(HTTPDigestAuthHandler(manager))
+    address = urlparse(url)
+    if pin and address.scheme == "https" and address.hostname:
+        handlers.append(pinned_handler(address.hostname, address.port or 443))
+    opener = build_opener(*handlers)
     try:
         with opener.open(Request(url, data=body, headers=headers, method="POST"), timeout=3.0) as response:   # noqa: S310 - a private address, checked by read_names
             return int(response.status), response.read(65536).decode("utf-8", "replace")
     except HTTPError as error:
         return int(error.code), ""
-    except (OSError, URLError, ValueError, http.client.HTTPException):
+    except URLError as error:
+        if isinstance(error, (PinChanged, PinUnavailable)) or isinstance(error.reason, (PinChanged, PinUnavailable)):
+            print(f"router login: {getattr(error.reason, 'reason', error.reason)}; nothing was sent (a new router: take its line out of https-pins.json)", file=sys.stderr)
+        return 0, ""
+    except (OSError, ValueError, http.client.HTTPException):
         return 0, ""
 
 
@@ -502,8 +513,9 @@ class SystemIO:
         if login is None or not is_private_address(gateway):
             return None
         if not login.url:
-            login = router_login.RouterLogin(login.kind, router_login.default_url(login.kind, gateway), login.user, login.password, login.allow_plain_http)
-        return router_login.read_names(login, _router_http)
+            login = dataclasses.replace(login, url=router_login.default_url(login.kind, gateway))
+        pin = login.pin_certificate and login.url.startswith("https://")
+        return router_login.read_names(login, functools.partial(_router_http, pin=True) if pin else _router_http)
 
     def traffic(self) -> tuple[int, int] | None:
         """(received, sent) bytes counted by the system: this interface's on Linux, the sum of the interfaces on Windows (`netstat -e`)."""

@@ -167,7 +167,7 @@ def _router_from_settings(settings: config_file.FileSettings, token: str) -> rou
     password, _ = router_login.resolve_password(settings.router_credential, settings.router_credential_sealed, token, dict(os.environ), _ask_password)
     if not password:
         return None
-    return router_login.RouterLogin(settings.router_kind, settings.router_url, settings.router_user, password, settings.router_allow_plain_http)
+    return router_login.RouterLogin(settings.router_kind, settings.router_url, settings.router_user, password, settings.router_allow_plain_http, settings.router_pin_certificate)
 
 
 def _router_login_problem(settings: config_file.FileSettings, token_present: bool) -> str:
